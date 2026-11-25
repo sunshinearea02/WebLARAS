@@ -23,8 +23,7 @@
 
         <!-- HEADER BANNER -->
         <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-blue-600 font-mono">Karakterisasi Lokasi</span>
-            <h2 class="text-3xl font-black text-slate-900 mt-1">Data Lanskap &amp; Kondisi Lapangan</h2>
+            <h2 class="text-3xl font-black text-slate-900">Data Lanskap &amp; Kondisi Lapangan</h2>
             <p class="text-slate-500 mt-1.5 text-sm max-w-2xl">Isi data kualitatif kondisi lereng dalam radius 50 m dari setiap node sensor. Data ini melengkapi telemetri sensor untuk konteks penilaian risiko.</p>
             <a href="{{ route('lanskap.panduan') }}"
                class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-air-100 border border-air-300 text-teal-700 text-xs font-bold hover:bg-air-200 transition">

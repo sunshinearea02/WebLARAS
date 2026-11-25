@@ -20,6 +20,7 @@ Route::post('/api/n8n/alert-tick', [AutomationController::class, 'alertTick'])
 // --- RUTE PUBLIK (Warga / Guest boleh LIHAT saja) ---
 Route::get('/', [DashboardController::class, 'index']);
 Route::get('/api/sensor-now', [DashboardController::class, 'getLatestData']);
+Route::get('/api/nodes-now', [DashboardController::class, 'getNodesNow'])->middleware('throttle:120,1');
 Route::get('/api/sensor-since', [DashboardController::class, 'getSince']);
 Route::get('/api/sensor-terbaru', [DashboardController::class, 'getTerbaru'])->middleware('throttle:120,1');
 Route::get('/data-realtime', [DashboardController::class, 'realtime'])->name('data-realtime');
@@ -27,6 +28,9 @@ Route::get('/api/status-history', [DashboardController::class, 'getStatusHistory
 Route::get('/api/forecast-history', [DashboardController::class, 'getForecastHistory']);
 Route::get('/api/weather-bmkg', [DashboardController::class, 'getWeather']);
 Route::post('/api/chatbot', [ChatbotController::class, 'chat'])->middleware('throttle:20,1');
+Route::view('/tanya-laras', 'chatbot')->name('chatbot.index');
+Route::view('/edukasi', 'edukasi')->name('edukasi.index');
+Route::view('/kontak-darurat', 'kontak')->name('kontak.index');
 
 Route::get('/lanskap', [LandscapeController::class, 'index'])->name('lanskap.index');
 Route::get('/lanskap/panduan', [LandscapeController::class, 'panduan'])->name('lanskap.panduan');
@@ -83,6 +87,9 @@ Route::middleware(['auth', 'role:admin,kader'])->group(function () {
     // Node sensor: tambah / ubah koordinat GPS
     Route::post('/nodes', [SensorNodeController::class, 'store'])->name('nodes.store');
     Route::put('/nodes/{node}', [SensorNodeController::class, 'update'])->name('nodes.update');
+
+    // Data teknis sensor (grafik, prediksi, riwayat per node)
+    Route::get('/data-teknis', [DashboardController::class, 'teknis'])->name('teknis.index');
 
     // Verifikasi peringatan oleh kader + kelola nomor WA warga (berisi nomor HP: wajib login)
     Route::get('/verifikasi-peringatan', [VerifikasiController::class, 'index'])->name('verifikasi.index');

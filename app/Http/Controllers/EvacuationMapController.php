@@ -107,7 +107,8 @@ public function getDaftarPosko(): array
             $nodes = SensorNode::orderBy('node_code')->get();
 
             // Baris sensor_data terbaru per node (satu query)
-            $latest = SensorLog::without('prediction')
+            // relasi prediction ikut dimuat: forecast_status bisa tersimpan di ai_predictions
+            $latest = SensorLog::query()
                 ->whereIn('id', SensorLog::without('prediction')->selectRaw('MAX(id)')->groupBy('node_id')->toBase())
                 ->get()
                 ->keyBy('node_id');
@@ -137,11 +138,15 @@ public function getDaftarPosko(): array
                     default   => $status,
                 },
                 'last_at'     => $last?->timestamp ? \Illuminate\Support\Carbon::parse($last->timestamp)->locale('id')->diffForHumans() : null,
+                // umur data terakhir (menit): node > 15 menit tanpa data dianggap tidak mengirim
+                'age_min'     => $last?->timestamp ? (int) round(\Illuminate\Support\Carbon::parse($last->timestamp)->diffInSeconds(now(), false) / 60) : null,
                 // accessor SensorLog: membaca kelembapan_dangkal/_dalam (nama kolom baru) maupun nama lama
                 'moisture'      => $last?->moisture_percent !== null ? round($last->moisture_percent, 1) : null,
                 'moisture_deep' => $last?->moisture_percent_deep !== null ? round($last->moisture_percent_deep, 1) : null,
                 'rain'          => $last?->rainfall_mm !== null ? round((float) $last->rainfall_mm, 1) : null,
                 'tilt'          => $tilt,
+                // prediksi status 1 jam ke depan dari data terakhir (null bila belum ada)
+                'forecast'      => in_array($fc = strtoupper((string) $last?->forecast_status), ['AMAN', 'WASPADA', 'BAHAYA'], true) ? $fc : null,
             ];
         })->all();
     }

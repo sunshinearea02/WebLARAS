@@ -24,8 +24,7 @@
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <span class="section-tag">Telemetri langsung</span>
-                <h2 class="text-[1.75rem] sm:text-[2rem] font-bold text-deep-900 mt-2">Data Sensor Masuk (Realtime)</h2>
+                <h2 class="text-[1.75rem] sm:text-[2rem] font-bold text-deep-900">Data Sensor Masuk (Realtime)</h2>
                 <p class="text-deep-500 mt-1 text-[14px] max-w-2xl">Setiap data baru dari node yang masuk ke database tampil otomatis di baris paling atas, tanpa perlu refresh. Status ikut diperbarui begitu dianalisis AI.</p>
             </div>
             <div class="flex items-center gap-3 text-[13px]">

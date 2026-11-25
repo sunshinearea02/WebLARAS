@@ -16,8 +16,7 @@
     <div class="max-w-md w-full mx-auto px-6 py-10 my-auto">
 
         <div class="mb-8 text-center">
-            <span class="text-xs font-bold uppercase tracking-widest text-blue-600 font-mono">Pendaftaran Kader</span>
-            <h2 class="text-3xl font-black text-slate-900 mt-2">Daftar Akun Kader</h2>
+            <h2 class="text-3xl font-black text-slate-900">Daftar Akun Kader</h2>
             <p class="text-slate-500 text-sm mt-1">Akun Anda akan aktif setelah disetujui oleh Admin LARAS.</p>
         </div>
 

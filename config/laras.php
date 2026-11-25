@@ -48,4 +48,39 @@ return [
             'kapasitas' => 100,
         ],
     ],
+
+    /*
+    | Kontak darurat & alamat, mengikuti situs resmi BPBD Provinsi Jawa Timur
+    | (web.bpbd.jatimprov.go.id: beranda, /kedudukan-alamat/, /bpbd-kab-kota/), dicek 25 Nov 2026.
+    | Dipakai tombol telepon mengambang, halaman /kontak-darurat, chatbot, dan pesan WhatsApp.
+    */
+    'kontak' => [
+        'darurat'   => ['nomor' => '117', 'tel' => 'tel:117'],
+        'darurat_umum' => ['nomor' => '112', 'tel' => 'tel:112'],
+        'pusdalops_wa' => [
+            ['nomor' => '+62 812 317 80000', 'wa' => 'https://wa.me/6281231780000'],
+            ['nomor' => '+62 813 3200 9050', 'wa' => 'https://wa.me/6281332009050'],
+        ],
+        'bpbd_jatim' => [
+            'nama'    => 'BPBD Provinsi Jawa Timur',
+            'alamat'  => 'Jalan S. Parman No. 55, Waru, Sidoarjo',
+            'telp'    => '(031) 8550222',
+            'tel'     => 'tel:+62318550222',
+            'email'   => 'mail@bpbd.jatimprov.go.id',
+            'website' => 'https://bpbd.jatimprov.go.id',
+            'lat'     => -7.360407,
+            'lng'     => 112.7268324,
+        ],
+        'bpbd_kab' => [
+            'nama'       => 'BPBD Kabupaten Mojokerto',
+            'alamat'     => 'Jalan Raya Jabon, Jabon, Gayaman, Kec. Mojoanyar, Mojokerto, Jawa Timur 61364',
+            'telp'       => '(0321) 325470',
+            'tel'        => 'tel:+62321325470',
+            'pusdalops'  => '0811-3639-887',
+            'pusdalops_tel' => 'tel:08113639887',
+        ],
+        'kader' => ['nomor' => '0812-4578-9740', 'tel' => 'tel:081245789740'],
+        'sumber_alamat'   => 'https://web.bpbd.jatimprov.go.id/kedudukan-alamat/',
+        'sumber_kabkota'  => 'https://web.bpbd.jatimprov.go.id/bpbd-kab-kota/',
+    ],
 ];

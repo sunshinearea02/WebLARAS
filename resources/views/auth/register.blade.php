@@ -130,7 +130,7 @@
         </form>
 
         <div class="text-center pt-2 border-t border-slate-100">
-            <a href="/#live" class="text-xs text-blue-600 font-bold hover:underline">← Kembali ke Live Control</a>
+            <a href="{{ route('teknis.index') }}" class="text-xs text-blue-600 font-bold hover:underline">← Kembali ke Data Teknis</a>
         </div>
 
     </div>

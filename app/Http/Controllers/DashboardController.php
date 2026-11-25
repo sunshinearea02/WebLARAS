@@ -8,12 +8,10 @@ use Illuminate\Support\Facades\Http;
 
 class DashboardController extends Controller
 {
+    /** Beranda (portal warga). Pemantauan per node ada di halaman Pemantauan & Evakuasi. */
     public function index()
     {
-        $logs    = SensorLog::orderBy('timestamp', 'asc')->get();
         $current = SensorLog::latest('timestamp')->first();
-
-        foreach ($logs as $log) { $this->mapFields($log); }
         $this->mapFields($current);
 
         $weatherInfo = [
@@ -30,12 +28,62 @@ class DashboardController extends Controller
             $weatherInfo['condition'] = 'Gagal memuat cuaca';
         }
 
-        // Ringkasan node & posko untuk Beranda (sama dengan halaman Peta Evakuasi)
-        $map    = app(EvacuationMapController::class);
-        $nodes  = $map->nodesForMap();
-        $posko  = $map->getDaftarPosko();
+        // Daftar posko untuk Beranda (sama dengan halaman Pemantauan & Evakuasi)
+        $posko = app(EvacuationMapController::class)->getDaftarPosko();
 
-        return view('dashboard', compact('logs', 'current', 'weatherInfo', 'nodes', 'posko'));
+        return view('dashboard', compact('current', 'weatherInfo', 'posko'));
+    }
+
+    /** Data Teknis (khusus admin & kader): bacaan sensor, grafik, dan prediksi per node. */
+    public function teknis()
+    {
+        $logs    = $this->recentLogs();   // riwayat dibatasi per node supaya halaman tetap ringan
+        $current = SensorLog::latest('timestamp')->first();
+        $this->mapFields($current);
+        $nodes   = app(EvacuationMapController::class)->nodesForMap();
+
+        return view('data-teknis', compact('logs', 'current', 'nodes'));
+    }
+
+    /** Jumlah baris riwayat per node yang dikirim ke halaman Pantauan Lereng. */
+    private const LOG_PER_NODE = 300;
+
+    /** Riwayat terbaru per node (urut waktu naik). $nodeId = null berarti semua node. */
+    protected function recentLogs(?int $nodeId = null, int $perNode = self::LOG_PER_NODE)
+    {
+        $ids = $nodeId !== null
+            ? [$nodeId]
+            : SensorLog::without('prediction')->select('node_id')->distinct()->pluck('node_id')->all();
+
+        $rows = collect();
+        foreach ($ids as $id) {
+            $rows = $rows->concat(
+                SensorLog::where('node_id', $id)->orderByDesc('timestamp')->orderByDesc('id')->limit($perNode)->get()
+            );
+        }
+
+        return $rows->sortBy(fn ($r) => [$r->timestamp, $r->id])->values()->each(fn ($r) => $this->mapFields($r));
+    }
+
+    /**
+     * Status terbaru semua node + baris sensor terakhir tiap node, untuk Pantauan Lereng per desa
+     * (dipanggil tiap 10 detik). Ikut menjalankan cadangan pengecekan WhatsApp seperti /api/sensor-now.
+     */
+    public function getNodesNow()
+    {
+        try {
+            app(WhatsAppAlertService::class)->evaluateThrottled();
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        $nodes  = app(EvacuationMapController::class)->nodesForMap();
+        $latest = SensorLog::whereIn('id', SensorLog::without('prediction')->selectRaw('MAX(id)')->groupBy('node_id')->toBase())
+            ->get()
+            ->each(fn ($r) => $this->mapFields($r))
+            ->keyBy('node_id');
+
+        return response()->json(['nodes' => $nodes, 'latest' => $latest])->header('Cache-Control', 'no-store');
     }
 
     public function getLatestData()
@@ -105,10 +153,9 @@ class DashboardController extends Controller
         return response()->json($rows);
     }
 
-    public function getStatusHistory()
+    public function getStatusHistory(\Illuminate\Http\Request $request)
     {
-        $history = SensorLog::without('prediction')
-            ->orderBy('timestamp', 'asc')
+        $history = $this->historyQuery(SensorLog::without('prediction'), $request)
             ->get(['id', 'timestamp', 'status'])
             ->map(function ($log) {
                 return [
@@ -120,9 +167,9 @@ class DashboardController extends Controller
         return response()->json($history);
     }
 
-    public function getForecastHistory()
+    public function getForecastHistory(\Illuminate\Http\Request $request)
     {
-        $history = SensorLog::orderBy('timestamp', 'asc')
+        $history = $this->historyQuery(SensorLog::query(), $request)
             // vibration & confidence diambil dari relasi ai_predictions (lihat model SensorLog)
             ->get() // semua kolom: nama kolom kelembapan bisa lama/baru (lihat accessor di SensorLog)
             ->map(function ($log) {
@@ -213,6 +260,19 @@ class DashboardController extends Controller
             }
         }
         return $pilihan ?? ($slots[0] ?? null);
+    }
+
+    /** ?node_id=… membatasi riwayat ke satu node (1000 baris terbaru); tanpa parameter = perilaku lama. */
+    protected function historyQuery($query, \Illuminate\Http\Request $request)
+    {
+        if (! $request->filled('node_id')) {
+            return $query->orderBy('timestamp', 'asc');
+        }
+
+        $ids = (clone $query)->where('node_id', (int) $request->query('node_id'))
+            ->orderByDesc('timestamp')->limit(1000)->pluck('id');
+
+        return $query->whereIn('id', $ids)->orderBy('timestamp', 'asc');
     }
 
     protected function mapFields($model): void

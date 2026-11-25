@@ -19,8 +19,7 @@
     <div class="max-w-md w-full mx-auto px-6 py-10 my-auto">
 
         <div class="mb-8 text-center">
-            <span class="text-xs font-bold uppercase tracking-widest text-blue-600 font-mono">Autentikasi Sistem</span>
-            <h2 class="text-3xl font-black text-slate-900 mt-2">Login Kader &amp; Admin</h2>
+            <h2 class="text-3xl font-black text-slate-900">Login Kader &amp; Admin</h2>
             <p class="text-slate-500 text-sm mt-1">Masuk untuk mengakses hak kelola data lapangan dan sistem kontrol.</p>
         </div>
 

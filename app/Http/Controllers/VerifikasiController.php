@@ -23,9 +23,6 @@ class VerifikasiController extends Controller
         $desaList = SensorNode::query()->pluck('desa')->filter()->map(fn ($d) => trim($d))->unique()->sort()->values();
         $contacts = WargaContact::orderBy('desa')->orderBy('name')->get()->groupBy(fn ($c) => $c->desa ?? '');
 
-        // Sesuaikan dengan lokasi file blade:
-        //   resources/views/verifikasi.blade.php        -> view('verifikasi', ...)
-        //   resources/views/verifikasi/index.blade.php  -> view('verifikasi.index', ...)
         return view('verifikasi', [
             'pending'        => $pending,
             'history'        => $history,

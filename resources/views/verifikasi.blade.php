@@ -17,8 +17,7 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">
 
         <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-blue-600 font-mono">Kader</span>
-            <h2 class="text-3xl font-black text-slate-900 mt-1">Verifikasi Peringatan</h2>
+            <h2 class="text-3xl font-black text-slate-900">Verifikasi Peringatan</h2>
             <p class="text-slate-500 mt-1.5 text-sm max-w-2xl">
                 Peringatan dari AI dikirim ke warga desa terdampak setelah <b>satu kader</b> menyetujui.
                 Tanpa keputusan, peringatan otomatis terkirim ke warga: BAHAYA setelah <b>{{ $autoMinutes }} menit</b>, WASPADA setelah <b>{{ $waspadaMinutes }} menit</b>.
@@ -116,7 +115,7 @@
                                 @endforeach
                             </tbody>
                         </table>
-                        <p class="text-xs text-slate-400 mt-2">Grafik lengkap: <a href="/#live" class="underline">Live Monitoring</a> &middot; <a href="{{ route('peta-evakuasi.index') }}" class="underline">Peta Evakuasi</a></p>
+                        <p class="text-xs text-slate-400 mt-2">Grafik lengkap: <a href="{{ route('teknis.index') }}" class="underline">Data Teknis</a> &middot; <a href="{{ route('peta-evakuasi.index') }}" class="underline">Pemantauan &amp; Evakuasi</a></p>
                     </div>
 
                     <div class="flex flex-col sm:flex-row gap-3 mt-5">
