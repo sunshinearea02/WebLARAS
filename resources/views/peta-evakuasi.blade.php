@@ -1237,174 +1237,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
         @endif
 
-        <!-- Section Sistem Check-in Warga Posko -->
-        <div class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-            <!-- Form Check-in Warga (HANYA ADMIN & KADER) -->
-            @can('kelola-data')
-            <div class="card p-5 lg:col-span-1">
-                <div class="flex items-center gap-2 mb-4 border-b border-air-200 pb-3">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                    <h3 class="font-bold text-deep-900 text-[16px]">Form Check-In Warga di Posko</h3>
-                </div>
-
-                <form id="formCheckin" class="space-y-4">
-
-                    <!-- Pilihan Posko Tujuan -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Pilih Posko Evakuasi</label>
-                        <select id="selectPosko" required class="w-full px-3 py-2 border border-air-300 rounded-lg text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-teal-500 focus:outline-none bg-slate-50">
-                            @foreach($daftarPosko as $p)
-                                <option value="{{ $p['id'] }}" data-lokasi="{{ $p['lokasi'] }}">
-                                     {{ $p['nama'] }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <!-- Keterangan Lokasi Posko (Auto Fill) -->
-                    <div class="info-note p-3 text-xs">
-                        <span class="block text-[10px] font-bold text-slate-400 uppercase">Lokasi/Alamat Posko:</span>
-                        <p id="teksLokasiPosko" class="font-medium text-slate-700 mt-0.5">{{ $daftarPosko[0]['lokasi'] }}</p>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Nama Lengkap Warga</label>
-                        <input type="text" id="nama_lengkap" required placeholder="Contoh: Budi Santoso"
-                            class="w-full px-3 py-2 border border-air-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Asal / RT / RW</label>
-                        <input type="text" id="asal" required placeholder="Contoh: Dusun Padusan RT 02 RW 01"
-                            class="w-full px-3 py-2 border border-air-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Usia (Tahun)</label>
-                        <input type="number" id="usia" min="0" max="120" required placeholder="Contoh: 38"
-                            class="w-full px-3 py-2 border border-air-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Kondisi Kesehatan</label>
-                        <select id="kondisi" required class="w-full px-3 py-2 border border-air-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none bg-white">
-                            <option value="Sehat">Sehat</option>
-                            <option value="Luka Ringan">Luka Ringan</option>
-                            <option value="Luka Berat">Luka Berat</option>
-                            <option value="Lansia / Rentan">Lansia / Rentan</option>
-                        </select>
-                    </div>
-
-                    <button type="submit" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-semibold font-heading py-3 rounded-lg text-[13px] transition shadow-sm">
-                        + Simpan Check-In Warga
-                    </button>
-                </form>
-            </div>
-            @else
-            <!-- Info untuk Warga / Guest (mode lihat saja) -->
-            <div class="bg-cream-50 p-5 rounded-xl border border-cream-200 shadow-card lg:col-span-1 text-[13px] text-cream-900 space-y-3 h-fit">
-                <div class="flex items-center gap-2 border-b border-amber-200 pb-3">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                    <h3 class="font-bold text-amber-900 text-sm">Check-In Warga di Posko</h3>
-                </div>
-                <p><img src="/images/icons/peringatan.svg" alt="" class="ikon-inline mr-1">Anda mengakses halaman ini sebagai <strong>Warga (Guest)</strong>. Pendataan check-in warga di posko hanya dilakukan oleh <strong>Kader &amp; Admin</strong>.</p>
-                <p>Silakan datang ke posko evakuasi terdekat dan laporkan diri Anda kepada petugas.</p>
-                @guest
-                <a href="{{ route('login') }}" class="inline-flex items-center px-4 py-2 rounded-lg bg-teal-500 hover:bg-teal-600 text-white font-semibold">Masuk Petugas →</a>
-                @endguest
-            </div>
-            @endcan
-
-            <!-- Tabel Data Check-in Warga + FILTER POSKO -->
-            <div class="card p-5 lg:col-span-2">
-                
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-air-200 pb-3 mb-4 gap-3">
-                    <div>
-                        <h3 class="font-bold text-deep-900 text-[16px]">
-                            Rekap Warga Check-In
-                        </h3>
-                        <p class="text-[11px] text-slate-400">Filter data warga berdasarkan posko keberadaan saat ini</p>
-                    </div>
-
-                    <!-- Filter Dropdown Posko -->
-                    <div class="flex items-center gap-2">
-                        <label class="text-xs font-bold text-slate-500 shrink-0">Filter Posko:</label>
-                        <select id="filterPosko" class="px-3 py-1.5 border border-air-300 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 focus:outline-none">
-                            <option value="SEMUA">Semua Posko</option>
-                            @foreach($daftarPosko as $p)
-                                <option value="{{ $p['id'] }}"> {{ $p['id'] }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                <div class="flex justify-between items-center mb-3">
-                    <span id="labelTotal" class="bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200 font-mono">
-                        Total: {{ count($checkins) }} Warga
-                    </span>
-                </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left text-slate-600">
-                    <thead class="text-[11px] text-white uppercase bg-deep-900 font-mono">
-                        <tr>
-                            <th class="px-2 py-2.5 w-8">No</th>
-                            <th class="px-3 py-2.5">Nama Warga</th>
-                            <th class="px-3 py-2.5">Posko Check-in & Lokasi</th>
-                            <th class="px-3 py-2.5 min-w-[120px]">Asal</th>
-                            <th class="px-2 py-2.5 w-14">Usia</th>
-                            <th class="px-3 py-2.5 whitespace-nowrap">Kondisi</th>
-                            <th class="px-3 py-2.5 whitespace-nowrap">Waktu</th>
-                            @can('kelola-data')
-                            <th class="px-3 py-2.5 whitespace-nowrap">Aksi</th>
-                            @endcan
-                        </tr>
-                    </thead>
-                    <tbody id="bodyTabel">
-                        @forelse($checkins as $key => $warga)
-                        <tr class="border-b border-air-200 hover:bg-air-50">
-                            <td class="px-2 py-2.5 font-medium font-mono text-center align-top">{{ $key + 1 }}</td>
-                            <td class="px-3 py-2.5 font-bold text-slate-800 align-top">{{ $warga->nama_lengkap }}</td>
-                            <td class="px-3 py-2.5 align-top">
-                                <span class="font-bold text-teal-700 block">{{ $warga->posko_id }}</span>
-                                <span class="text-[10px] text-slate-400 block leading-tight">{{ $warga->lokasi_posko }}</span>
-                            </td>
-                            <!-- Kolom Asal: Boleh melipat ke baris bawah secara rapi (Tanpa titik-titik) -->
-                            <td class="px-3 py-2.5 align-top leading-relaxed text-slate-700 min-w-[120px]">{{ $warga->asal }}</td>
-                            <td class="px-2 py-2.5 font-mono whitespace-nowrap align-top">{{ $warga->usia }} Thn</td>
-                            <!-- Kolom Kondisi: Dikunci agar tetap 1 baris utuh -->
-                            <td class="px-3 py-2.5 whitespace-nowrap align-top">
-                                @if($warga->kondisi == 'Sehat')
-                                    <span class="inline-block bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1"><img src="/images/icons/sehat.svg" alt="" class="w-3 h-3"> Sehat</span>
-                                @elseif($warga->kondisi == 'Luka Ringan')
-                                    <span class="inline-block bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Luka Ringan</span>
-                                @elseif($warga->kondisi == 'Luka Berat')
-                                    <span class="inline-block bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Luka Berat</span>
-                                @else
-                                    <span class="inline-block bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Lansia / Rentan</span>
-                                @endif
-                            </td>
-                            <td class="px-3 py-2.5 text-slate-400 font-mono text-[11px] whitespace-nowrap align-top">{{ optional($warga->created_at)->format('H:i') }} WIB</td>
-                            @can('kelola-data')
-                            <td class="px-3 py-2.5 align-top">
-                                <button type="button" onclick="hapusCheckin({{ $warga->id }})" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold hover:underline">Hapus</button>
-                            </td>
-                            @endcan
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="{{ $canManage ? 8 : 7 }}" class="text-center py-6 text-slate-400 font-mono">Belum ada warga terdaftar di posko.</td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-                </div>
-            </div>
-
-        </div>
-
     </div>
 
     <!-- Pop-up pemberitahuan / konfirmasi (pengganti alert & confirm bawaan browser) -->
@@ -1433,6 +1265,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <script>
         const nodes = @json($nodes);
         const CAN_MANAGE = @json($canManage);
+        // Admin & kader: pop-up titik pantau berisi angka sensor + tombol data lanskap
+        const IS_PETUGAS = @json(\Illuminate\Support\Facades\Gate::allows('kelola-data'));
+        const URL_LANSKAP = @json(route('lanskap.index'));
+        const URL_LANSKAP_ISI = @json(\Illuminate\Support\Facades\Route::has('lanskap.create') ? route('lanskap.create') : '');
         // ===== Status node: node yang > 15 menit tidak mengirim data dianggap tidak aktif =====
         const FRESH_MIN = 15;
         const RANK = { AMAN: 1, WASPADA: 2, BAHAYA: 3 };
@@ -1717,7 +1553,32 @@ map.on('click', function (event) {
         }
         const PRED_WARNA = { AMAN: '#047857', WASPADA: '#b45309', BAHAYA: '#be123c' };
 
+        // Pop-up khusus petugas: data sensor ringkas, status, prediksi, dan navigasi data lanskap
+        function nodePopupPetugas(n) {
+            const { info, prediksi } = nodeInfo(n);
+            const warna = statusColor(effStatus(n));
+            const angka = (v, u) => (v === null || v === undefined || v === '') ? '–' : esc(v) + u;
+            const baris = [['Tanah dangkal', angka(n.moisture, '%')], ['Tanah dalam', angka(n.moisture_deep, '%')],
+                           ['Curah hujan', angka(n.rain, ' mm')], ['Kemiringan', angka(n.tilt, '°')]]
+                .map(([k, v]) => `<div style="background:#f5f8fb;border:1px solid #d6e4ef;border-radius:8px;padding:5px 7px"><div style="font-size:10.5px;color:#4f5d96">${k}</div><div style="font-size:13.5px;font-weight:700;color:#1d2a62">${v}</div></div>`).join('');
+            const btn = 'display:flex;align-items:center;justify-content:center;gap:4px;flex:1;font-size:11.5px;font-weight:700;padding:7px 8px;border-radius:8px;text-decoration:none';
+            return `
+                <div style="font-family:Inter,sans-serif;width:250px;color:#133332">
+                    <p style="font-weight:700;font-size:13.5px;margin:0">${esc(n.node_name || n.node_code)} <span style="font-weight:600;font-size:11px;color:#6f7db0">${esc(n.node_code || '')}</span></p>
+                    <p style="font-size:11px;color:#64748b;margin:1px 0 8px">Desa ${esc(n.desa || '-')} · radius ±${RADIUS_M} m</p>
+                    <span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:${warna};padding:3px 10px;border-radius:999px">${esc(info.label)}</span>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px">${baris}</div>
+                    <p style="font-size:12px;margin:8px 0 0"><b>Prediksi 1 jam:</b> <span style="font-weight:600;color:${PRED_WARNA[prediksi.st] || '#64748b'}">${esc(prediksi.teks)}</span></p>
+                    <p style="font-size:10.5px;color:#94a3b8;margin:4px 0 0">Data terakhir: ${n.last_at ? esc(n.last_at) : 'belum ada'}</p>
+                    <div style="display:flex;gap:6px;margin-top:9px">
+                        ${URL_LANSKAP_ISI ? `<a href="${URL_LANSKAP_ISI}?node=${encodeURIComponent(n.id)}" style="${btn};background:#437118;color:#fff">+ Isi data lanskap</a>` : ''}
+                        <a href="${URL_LANSKAP}?node=${encodeURIComponent(n.id)}" style="${btn};background:#eaf1f7;color:#1d2a62;border:1px solid #bcd2e5">Detail lanskap</a>
+                    </div>
+                </div>`;
+        }
+
         function nodePopupHtml(n) {
+            if (IS_PETUGAS) return nodePopupPetugas(n);
             const { state, info, bacaan, prediksi } = nodeInfo(n);
             const warna = statusColor(effStatus(n));
             const list = bacaan.map(x => `<li style="display:flex;gap:6px;align-items:flex-start;margin:2px 0"><span style="width:8px;height:8px;border-radius:50%;background:${SEV_DOT[x.sev]};margin-top:5px;flex-shrink:0"></span><span>${esc(x.teks)}</span></li>`).join('');
@@ -2220,108 +2081,6 @@ map.on('click', function (event) {
             map.getContainer().addEventListener(ev, () => { petaDisentuh = true; }, { once: true, passive: true }));
         if (window.ResizeObserver) new ResizeObserver(() => { if (!petaDisentuh) bingkai(); }).observe(map.getContainer());
 
-        // ===== Fitur check-in (hanya dirender untuk Admin & Kader) =====
-        const selectPosko = document.getElementById('selectPosko');
-        const teksLokasiPosko = document.getElementById('teksLokasiPosko');
-        const formCheckin = document.getElementById('formCheckin');
-
-        if (CAN_MANAGE && formCheckin) {
-            selectPosko.addEventListener('change', function() {
-                const selectedOption = this.options[this.selectedIndex];
-                teksLokasiPosko.innerText = selectedOption.getAttribute('data-lokasi');
-            });
-
-            formCheckin.addEventListener('submit', function(e) {
-                e.preventDefault();
-
-                const dataPayload = {
-                    posko_id: selectPosko.value,
-                    nama_lengkap: document.getElementById('nama_lengkap').value,
-                    asal: document.getElementById('asal').value,
-                    usia: document.getElementById('usia').value,
-                    kondisi: document.getElementById('kondisi').value
-                };
-
-                fetch('{{ route("peta-evakuasi.checkin") }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': CSRF_TOKEN
-                    },
-                    body: JSON.stringify(dataPayload)
-                })
-                .then(handleJson)
-                .then(res => {
-                    larasNotify('success', 'Check-in berhasil', res.message);
-                    formCheckin.reset();
-                    teksLokasiPosko.innerText = selectPosko.options[0].getAttribute('data-lokasi');
-                    updateCheckinTable(filterPosko.value);
-                })
-                .catch(err => larasError(err, 'Check-in gagal'));
-            });
-        }
-
-        async function hapusCheckin(id) {
-            if (!CAN_MANAGE || !await larasConfirm('Hapus data check-in?', 'Data check-in warga ini akan dihapus dari daftar posko.')) return;
-
-            fetch(`{{ url('/peta-evakuasi/checkin') }}/${id}`, {
-                method: 'DELETE',
-                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN }
-            })
-            .then(handleJson)
-            .then(() => updateCheckinTable(filterPosko.value))
-            .catch(err => larasError(err, 'Gagal menghapus'));
-        }
-
-        // Handling Filter Posko
-        const filterPosko = document.getElementById('filterPosko');
-        filterPosko.addEventListener('change', function() {
-            updateCheckinTable(this.value);
-        });
-
-        // Update Tabel Realtime dengan Support Filter
-        function updateCheckinTable(selectedFilter = 'SEMUA') {
-            fetch(`{{ route("peta-evakuasi.checkins-list") }}?posko_id=${encodeURIComponent(selectedFilter)}`, { headers: { 'Accept': 'application/json' } })
-            .then(handleJson)
-            .then(data => {
-                document.getElementById('labelTotal').innerText = `Total: ${data.length} Warga`;
-                const tbody = document.getElementById('bodyTabel');
-
-                if(data.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="${CAN_MANAGE ? 8 : 7}" class="text-center py-6 text-slate-400 font-mono">Belum ada warga terdaftar di posko ini.</td></tr>`;
-                    return;
-                }
-
-                tbody.innerHTML = data.map((item, idx) => {
-                    let badge = '';
-                    if(item.kondisi === 'Sehat') badge = '<span class="inline-block bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Sehat</span>';
-                    else if(item.kondisi === 'Luka Ringan') badge = '<span class="inline-block bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Luka Ringan</span>';
-                    else if(item.kondisi === 'Luka Berat') badge = '<span class="inline-block bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Luka Berat</span>';
-                    else badge = '<span class="inline-block bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold"> Lansia / Rentan</span>';
-
-                    const time = new Date(item.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-
-                    return `
-                        <tr class="border-b border-air-200 hover:bg-air-50">
-                            <td class="px-2 py-2.5 font-medium font-mono text-center align-top">${idx + 1}</td>
-                            <td class="px-3 py-2.5 font-bold text-slate-800 align-top">${esc(item.nama_lengkap)}</td>
-                            <td class="px-3 py-2.5 align-top">
-                                <span class="font-bold text-teal-700 block">${esc(item.posko_id)}</span>
-                                <span class="text-[10px] text-slate-400 block leading-tight">${esc(item.lokasi_posko)}</span>
-                            </td>
-                            <td class="px-3 py-2.5 align-top leading-relaxed text-slate-700 min-w-[120px]">${esc(item.asal)}</td>
-                            <td class="px-2 py-2.5 font-mono whitespace-nowrap align-top">${esc(item.usia)} Thn</td>
-                            <td class="px-3 py-2.5 whitespace-nowrap align-top">${badge}</td>
-                            <td class="px-3 py-2.5 text-slate-400 font-mono text-[11px] whitespace-nowrap align-top">${time} WIB</td>
-                            ${CAN_MANAGE ? `<td class="px-3 py-2.5 align-top"><button type="button" onclick="hapusCheckin(${Number(item.id)})" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold hover:underline">Hapus</button></td>` : ''}
-                        </tr>
-                    `;
-                }).join('');
-            })
-            .catch(err => console.error(err));
-        }
-
         // ===== Pilih desa: bar desa, daftar node, daftar hambatan, dan bingkai peta mengikuti desa =====
         function desaGroups() {
             const map_ = {};
@@ -2445,6 +2204,8 @@ map.on('click', function (event) {
                     +   '<p class="rounded-lg bg-air-50 border border-air-200 px-2.5 py-1.5"><b class="text-deep-900">Yang perlu dilakukan:</b> ' + esc(info.todo) + '</p>'
                     +   '<div class="flex flex-wrap justify-end gap-2 pt-1">'
                     +     (CAN_MANAGE ? '<button type="button" data-edit-node="' + esc(n.id) + '" class="px-3 py-1.5 rounded-lg border border-air-300 hover:bg-air-100 text-[12px] font-semibold text-deep-700">Edit lokasi</button>' : '')
+                    +     (IS_PETUGAS ? '<a href="' + URL_LANSKAP + '?node=' + encodeURIComponent(n.id) + '" class="px-3 py-1.5 rounded-lg border border-air-300 hover:bg-air-100 text-[12px] font-semibold text-deep-700">Detail lanskap</a>'
+                                  + (URL_LANSKAP_ISI ? '<a href="' + URL_LANSKAP_ISI + '?node=' + encodeURIComponent(n.id) + '" class="px-3 py-1.5 rounded-lg border border-teal-500 text-teal-700 hover:bg-teal-50 text-[12px] font-semibold">Isi data lanskap</a>' : '') : '')
                     +     '<button type="button" data-fokus-node="' + esc(n.id) + '" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-[12px] font-semibold"><span class="material-symbols-outlined text-[16px]">my_location</span>Lihat di peta</button>'
                     +   '</div>'
                     + '</div></details>';

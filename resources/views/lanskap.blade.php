@@ -15,245 +15,109 @@
 </head>
 <body class="bg-cream-50 text-deep-900 min-h-screen">
 
-    <!-- NAVBAR CONTROL CENTER -->
-        @include('partials.navbar', ['active' => 'lanskap'])
+    @include('partials.navbar', ['active' => 'lanskap'])
 
-    <!-- CONTENT CONTAINER -->
-    <div class="max-w-5xl mx-auto px-6 py-8 space-y-8">
+@php
+    $bisaKelola = auth()->check() && auth()->user()->can('kelola-data');
+    $kolom = [
+        'dominant_vegetation'        => 'Vegetasi',
+        'slope_classification'       => 'Kemiringan',
+        'drainage_condition'         => 'Drainase',
+        'soil_cracking'              => 'Keretakan',
+        'soil_type'                  => 'Jenis tanah',
+        'landslide_history'          => 'Riwayat longsor',
+        'artificial_slope_cutting'   => 'Potongan lereng',
+        'geosynthetic_reinforcement' => 'Geosintetik',
+    ];
+    $nilai = fn ($e, $f) => $f === 'artificial_slope_cutting'
+        ? ($e->artificial_slope_cutting === null ? '-' : ($e->artificial_slope_cutting ? 'Ada' : 'Tidak ada'))
+        : ($e->{$f} ?: '-');
+@endphp
 
-        <!-- HEADER BANNER -->
-        <div>
-            <h2 class="text-3xl font-black text-slate-900">Data Lanskap &amp; Kondisi Lapangan</h2>
-            <p class="text-slate-500 mt-1.5 text-sm max-w-2xl">Isi data kualitatif kondisi lereng dalam radius 50 m dari setiap node sensor. Data ini melengkapi telemetri sensor untuk konteks penilaian risiko.</p>
-            <a href="{{ route('lanskap.panduan') }}"
-               class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-air-200 border border-air-300 text-deep-800 text-xs font-bold hover:bg-air-200 transition">
-                <span class="material-symbols-outlined text-[18px]">menu_book</span>
-                Panduan Pengisian untuk Kader
-            </a>
-        </div>
-
-        <!-- NOTIFIKASI SUCCESS / ERROR -->
-        @if(session('success'))
-        <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-4 py-3 rounded-xl shadow-sm">
-            {{ session('success') }}
-        </div>
-        @endif
-
-        @if($errors->any())
-        <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl shadow-sm">
-            <p class="font-bold mb-1">Periksa kembali isian form:</p>
-            <ul class="list-disc list-inside space-y-0.5">
-                @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-        @endif
-
-        <!-- FORM INPUT / EDIT DATA (HANYA ADMIN & KADER) -->
-        @can('kelola-data')
-            @php
-                // Nilai awal form: old() setelah validasi gagal, lalu data yang sedang diedit
-                $val = fn ($field) => old($field, $editing?->{$field});
-                $slopeCut = old('artificial_slope_cutting',
-                    $editing === null || $editing->artificial_slope_cutting === null
-                        ? null
-                        : ($editing->artificial_slope_cutting ? 'ada' : 'tidak_ada'));
-            @endphp
-            <form method="POST"
-                  action="{{ $editing ? route('lanskap.update', $editing->id) : route('lanskap.store') }}"
-                  class="bg-white rounded-2xl border {{ $editing ? 'border-amber-300 ring-2 ring-amber-100' : 'border-slate-200' }} shadow-sm p-6 md:p-8 space-y-8">
-                @csrf
-                @if($editing)
-                    @method('PUT')
-                    <div class="flex items-center justify-between bg-amber-50 border border-amber-200 text-amber-800 text-xs px-4 py-3 rounded-xl">
-                        <span>✏️ Mengedit data: <strong>{{ $editing->location_name }}</strong></span>
-                        <a href="{{ route('lanskap.index') }}" class="font-bold hover:underline">Batal edit</a>
-                    </div>
-                @endif
-
-                <!-- SECTION 1: IDENTITAS LOKASI -->
-                <div>
-                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4 font-mono">Identitas Lokasi</h3>
-                    @if($nodes->isEmpty())
-                    <div class="mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl">
-                        Belum ada data di tabel <strong>sensor_nodes</strong>. Tambahkan node sensor terlebih dahulu di database sebelum mengisi data lanskap.
-                    </div>
-                    @endif
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Node Sensor <span class="text-rose-500">*</span></label>
-                            <select name="node_id" required
-                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-                                <option value="">— Pilih Node Sensor —</option>
-                                @foreach($nodes as $node)
-                                <option value="{{ $node->id }}" @selected((string) $val('node_id') === (string) $node->id)>{{ $node->label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Nama / ID Lokasi <span class="text-rose-500">*</span></label>
-                            <input type="text" name="location_name" value="{{ $val('location_name') }}" required
-                                   placeholder="Contoh: Titik Sensor A - Lereng Utara"
-                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Catatan Kondisi Lapangan</label>
-                            <textarea name="field_notes" rows="3" placeholder="Catatan bebas, observasi tambahan dari lapangan..."
-                                      class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">{{ $val('field_notes') }}</textarea>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SECTION 2: KONDISI FISIK LERENG -->
-                <div>
-                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4 font-mono">Kondisi Fisik Lereng</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-                        @php
-                        $selectFields = [
-                            'dominant_vegetation'  => 'Jenis Vegetasi Dominan',
-                            'slope_classification' => 'Klasifikasi Kemiringan Lereng',
-                            'drainage_condition'   => 'Kondisi Drainase',
-                            'soil_cracking'        => 'Keretakan Tanah',
-                            'soil_type'            => 'Jenis Tanah',
-                            'landslide_history'    => 'Riwayat Kejadian Longsor',
-                        ];
-                        @endphp
-
-                        @foreach($selectFields as $field => $label)
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-bold uppercase text-slate-700">{{ $label }}</label>
-                                <a href="{{ route('lanskap.panduan') }}#{{ $field }}" target="_blank" class="text-[11px] font-semibold text-teal-600 hover:underline">Cara menilai?</a>
-                            </div>
-                            <select name="{{ $field }}"
-                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-                                <option value="">— Pilih {{ $label }} —</option>
-                                @if(isset($options[$field]))
-                                    @foreach($options[$field] as $opt)
-                                    <option value="{{ $opt }}" @selected($val($field) === $opt)>{{ $opt }}</option>
-                                    @endforeach
-                                @endif
-                            </select>
-                        </div>
-                        @endforeach
-
-                    </div>
-                </div>
-
-                <!-- SECTION 3: INTERVENSI MANUSIA -->
-                <div>
-                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4 font-mono">Konteks Area &amp; Intervensi Manusia</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-bold uppercase text-slate-700">Pemotongan Lereng Buatan Manusia</label>
-                                <a href="{{ route('lanskap.panduan') }}#artificial_slope_cutting" target="_blank" class="text-[11px] font-semibold text-teal-600 hover:underline">Cara menilai?</a>
-                            </div>
-                            <div class="flex gap-3 mt-1.5">
-                                <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 text-sm cursor-pointer flex-1 justify-center hover:bg-slate-50">
-                                    <input type="radio" name="artificial_slope_cutting" value="ada" @checked($slopeCut === 'ada') class="accent-blue-600">
-                                    Ada
-                                </label>
-                                <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 text-sm cursor-pointer flex-1 justify-center hover:bg-slate-50">
-                                    <input type="radio" name="artificial_slope_cutting" value="tidak_ada" @checked($slopeCut === 'tidak_ada') class="accent-blue-600">
-                                    Tidak Ada
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="md:col-span-2">
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-bold uppercase text-slate-700">Terdapat Perkuatan Geosintetik</label>
-                                <a href="{{ route('lanskap.panduan') }}#geosynthetic_reinforcement" target="_blank" class="text-[11px] font-semibold text-teal-600 hover:underline">Cara menilai?</a>
-                            </div>
-                            <select name="geosynthetic_reinforcement"
-                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-                                <option value="">— Pilih Jenis Perkuatan —</option>
-                                @if(isset($options['geosynthetic_reinforcement']))
-                                    @foreach($options['geosynthetic_reinforcement'] as $opt)
-                                    <option value="{{ $opt }}" @selected($val('geosynthetic_reinforcement') === $opt)>{{ $opt }}</option>
-                                    @endforeach
-                                @endif
-                            </select>
-                        </div>
-
-                    </div>
-                </div>
-
-                <div class="pt-2 flex justify-end">
-                    <button type="submit" class="px-7 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all">
-                        {{ $editing ? 'Simpan Perubahan' : 'Simpan Data Lanskap' }}
-                    </button>
-                </div>
-            </form>
-        @else
-            <!-- INFORMASI UNTUK WARGA / GUEST (MODE LIHAT SAJA) -->
-            <div class="bg-amber-50 border border-amber-200 text-amber-800 text-xs p-4 rounded-2xl flex justify-between items-center gap-3 shadow-sm">
-                <span>⚠️ Anda mengakses halaman ini sebagai <strong>Warga (Guest)</strong> — mode lihat saja. Pengisian &amp; pengeditan data lanskap hanya dikelola oleh Kader &amp; Admin.</span>
-                @guest
-                <a href="{{ route('login') }}" class="font-bold text-blue-600 hover:underline shrink-0">Login Petugas →</a>
-                @endguest
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h1 class="text-[1.5rem] sm:text-[1.7rem] font-bold text-deep-900">Data Lanskap &amp; Kondisi Lapangan</h1>
+                <p class="text-[13.5px] text-deep-600 mt-1 max-w-2xl">Kondisi lereng dalam radius 50 m dari setiap node sensor. Data ini melengkapi telemetri sensor untuk konteks penilaian risiko.</p>
             </div>
-        @endcan
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('lanskap.panduan') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-air-200 border border-air-300 text-deep-800 text-[12.5px] font-semibold hover:bg-air-300 transition">
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">menu_book</span>Panduan pengisian
+                </a>
+                @if($bisaKelola)
+                <a href="{{ route('lanskap.create', $pilihan ? ['node' => $pilihan->id] : []) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-[12.5px] font-semibold transition">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Isi data lanskap
+                </a>
+                @endif
+            </div>
+        </div>
 
-        <!-- RIWAYAT DATA LANSKAP (DAPAT DILIHAT OLEH SEMUA ORANG) -->
-        <div class="mt-10 space-y-4">
-            <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 font-mono">Riwayat Data Lanskap Tersimpan ({{ $entries->count() }})</h3>
+        @if(session('success'))
+        <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[13px] font-semibold px-4 py-3 rounded-xl">{{ session('success') }}</div>
+        @endif
+
+        <section class="card p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-bold text-deep-900 text-[15px]">
+                    {{ $pilihan ? 'Data lanskap ' . $pilihan->label : 'Semua data lanskap' }}
+                    <span class="ml-1 whitespace-nowrap px-2 py-0.5 rounded-full bg-air-100 text-deep-700 text-[11.5px] font-semibold">{{ $entries->count() }} data</span>
+                </h2>
+                <form method="GET" action="{{ route('lanskap.index') }}" class="flex items-center gap-2">
+                    <label for="filterNode" class="text-[12px] font-semibold text-deep-600">Node</label>
+                    <select id="filterNode" name="node" onchange="this.form.submit()" class="px-3 py-1.5 border border-air-300 rounded-lg text-[12.5px] font-semibold text-deep-700 bg-white focus:outline-none">
+                        <option value="">Semua node</option>
+                        @foreach($nodes as $n)
+                            <option value="{{ $n->id }}" @selected($pilihan && $pilihan->id === $n->id)>{{ $n->label }}</option>
+                        @endforeach
+                    </select>
+                </form>
+            </div>
 
             @if($entries->isEmpty())
-            <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-400">
-                Belum ada data lanskap yang tersimpan.
-            </div>
-            @else
-            <div class="space-y-4">
-                @foreach($entries as $entry)
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-                    <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-                        <div>
-                            <h4 class="font-bold text-slate-900 text-sm">{{ $entry->location_name ?: ($entry->node?->node_name ?? 'Tanpa nama') }}</h4>
-                            <p class="text-[11px] text-slate-400 font-mono mt-0.5">
-                                {{ $entry->node?->label ?? 'Node tidak diketahui' }}
-                                · {{ optional($entry->updated_at ?? $entry->created_at)->format('d/m/Y H:i') }} WIB
-                                @if($entry->user) · oleh {{ $entry->user->name }} @endif
-                            </p>
-                        </div>
-
-                        <!-- TOMBOL EDIT & HAPUS (HANYA ADMIN & KADER) -->
-                        @can('kelola-data')
-                            <div class="flex items-center gap-3 shrink-0">
-                                <a href="{{ route('lanskap.index', ['edit' => $entry->id]) }}" class="text-blue-600 hover:text-blue-800 text-xs font-bold hover:underline">Edit</a>
-                                <form method="POST" action="{{ route('lanskap.destroy', $entry->id) }}" onsubmit="return confirm('Hapus data lanskap ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-rose-500 hover:text-rose-700 text-xs font-bold hover:underline">Hapus</button>
-                                </form>
-                            </div>
-                        @endcan
-                    </div>
-
-                    <div class="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2 text-xs">
-                        <p><span class="text-slate-400">Vegetasi:</span> <span class="font-medium text-slate-700">{{ $entry->dominant_vegetation ?? '-' }}</span></p>
-                        <p><span class="text-slate-400">Kemiringan:</span> <span class="font-medium text-slate-700">{{ $entry->slope_classification ?? '-' }}</span></p>
-                        <p><span class="text-slate-400">Drainase:</span> <span class="font-medium text-slate-700">{{ $entry->drainage_condition ?? '-' }}</span></p>
-                        <p><span class="text-slate-400">Keretakan:</span> <span class="font-medium text-slate-700">{{ $entry->soil_cracking ?? '-' }}</span></p>
-                        <p><span class="text-slate-400">Jenis Tanah:</span> <span class="font-medium text-slate-700">{{ $entry->soil_type ?? '-' }}</span></p>
-                        <p><span class="text-slate-400">Riwayat Longsor:</span> <span class="font-medium text-slate-700">{{ $entry->landslide_history ?? '-' }}</span></p>
-                        <p><span class="text-slate-400">Potongan Lereng:</span> <span class="font-medium text-slate-700">{{ $entry->artificial_slope_cutting === null ? '-' : ($entry->artificial_slope_cutting ? 'Ada' : 'Tidak Ada') }}</span></p>
-                        <p><span class="text-slate-400">Geosintetik:</span> <span class="font-medium text-slate-700">{{ $entry->geosynthetic_reinforcement ?? '-' }}</span></p>
-                    </div>
-
-                    @if($entry->field_notes)
-                    <p class="pt-2 border-t border-slate-100 text-xs text-slate-500 leading-relaxed">{{ $entry->field_notes }}</p>
+                <div class="mt-4 rounded-xl border border-dashed border-air-300 p-8 text-center text-[13px] text-deep-500">
+                    {{ $pilihan ? 'Belum ada data lanskap untuk node ini.' : 'Belum ada data lanskap yang tersimpan.' }}
+                    @if($bisaKelola)
+                        <a href="{{ route('lanskap.create', $pilihan ? ['node' => $pilihan->id] : []) }}" class="block mt-2 font-semibold text-teal-700 hover:underline">Isi data lanskap sekarang</a>
                     @endif
                 </div>
-                @endforeach
-            </div>
+            @else
+                <div class="mt-4 overflow-x-auto">
+                    <table class="w-full text-[12.5px] text-left text-deep-700">
+                        <thead class="text-[11px] text-white uppercase bg-deep-900">
+                            <tr>
+                                <th class="px-3 py-2.5 whitespace-nowrap">Node</th>
+                                <th class="px-3 py-2.5 min-w-[150px]">Lokasi</th>
+                                @foreach($kolom as $label)<th class="px-3 py-2.5 whitespace-nowrap">{{ $label }}</th>@endforeach
+                                <th class="px-3 py-2.5 min-w-[180px]">Catatan</th>
+                                <th class="px-3 py-2.5 whitespace-nowrap">Diperbarui</th>
+                                @if($bisaKelola)<th class="px-3 py-2.5">Aksi</th>@endif
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($entries as $e)
+                            <tr class="border-b border-air-200 hover:bg-air-50 align-top">
+                                <td class="px-3 py-2.5 whitespace-nowrap font-semibold text-deep-900">{{ $e->node?->node_code ?? '-' }}<span class="block text-[11px] font-normal text-deep-500">{{ $e->node?->desa ? 'Desa ' . $e->node->desa : '' }}</span></td>
+                                <td class="px-3 py-2.5">{{ $e->location_name ?: '-' }}</td>
+                                @foreach($kolom as $f => $label)<td class="px-3 py-2.5 whitespace-nowrap">{{ $nilai($e, $f) }}</td>@endforeach
+                                <td class="px-3 py-2.5 text-deep-600"><span class="line-clamp-3" title="{{ $e->field_notes }}">{{ $e->field_notes ?: '-' }}</span></td>
+                                <td class="px-3 py-2.5 whitespace-nowrap text-[11.5px] text-deep-500">{{ optional($e->updated_at ?? $e->created_at)->format('d/m/Y H:i') }}@if($e->user)<span class="block">oleh {{ $e->user->name }}</span>@endif</td>
+                                @if($bisaKelola)
+                                <td class="px-3 py-2.5 whitespace-nowrap">
+                                    <a href="{{ route('lanskap.create', ['edit' => $e->id]) }}" class="text-teal-700 hover:underline text-[12px] font-semibold">Edit</a>
+                                    <form method="POST" action="{{ route('lanskap.destroy', $e->id) }}" class="inline" onsubmit="return confirm('Hapus data lanskap ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="ml-2 text-rose-600 hover:underline text-[12px] font-semibold">Hapus</button>
+                                    </form>
+                                </td>
+                                @endif
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             @endif
-        </div>
-
+        </section>
     </div>
 
 </body>

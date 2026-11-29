@@ -10,20 +10,33 @@ use Illuminate\Validation\Rule;
 
 class LandscapeController extends Controller
 {
+    /** Daftar data lanskap per node (tabel, tanpa form). ?node=ID menyaring satu node. */
     public function index(Request $request)
     {
-        // Data lanskap bisa DILIHAT semua orang (termasuk warga/guest)
-        $entries = LandscapeAssessment::with(['node', 'user'])->latest()->get();
-        $options = LandscapeAssessment::options();
-        $nodes = SensorNode::orderBy('node_code')->get();
-
-        // Mode edit hanya untuk admin/kader
-        $editing = null;
-        if ($request->filled('edit') && $request->user()?->can('kelola-data')) {
-            $editing = LandscapeAssessment::find($request->integer('edit'));
+        // tautan edit lama (/lanskap?edit=ID) diarahkan ke halaman form
+        if ($request->filled('edit')) {
+            return redirect()->route('lanskap.create', ['edit' => $request->integer('edit')]);
         }
 
-        return view('lanskap', compact('entries', 'options', 'editing', 'nodes'));
+        $nodes   = SensorNode::orderBy('node_code')->get();
+        $nodeId  = $request->filled('node') ? $request->integer('node') : null;
+        $entries = LandscapeAssessment::with(['node', 'user'])
+            ->when($nodeId, fn ($q) => $q->where('node_id', $nodeId))
+            ->latest('updated_at')->get();
+        $pilihan = $nodeId ? $nodes->firstWhere('id', $nodeId) : null;
+
+        return view('lanskap', compact('entries', 'nodes', 'pilihan'));
+    }
+
+    /** Form isi / edit data lanskap (admin & kader). ?node=ID memilih node, ?edit=ID mengedit data. */
+    public function create(Request $request)
+    {
+        $options = LandscapeAssessment::options();
+        $nodes   = SensorNode::orderBy('node_code')->get();
+        $editing = $request->filled('edit') ? LandscapeAssessment::findOrFail($request->integer('edit')) : null;
+        $nodeAwal = $editing?->node_id ?? ($request->filled('node') ? $request->integer('node') : null);
+
+        return view('lanskap-form', compact('options', 'nodes', 'editing', 'nodeAwal'));
     }
 
     /**
@@ -45,7 +58,7 @@ class LandscapeController extends Controller
             'user_id' => $request->user()->id, // pengisi data tercatat otomatis
         ]);
 
-        return redirect()->route('lanskap.index')->with('success', 'Data lanskap berhasil ditambahkan!');
+        return redirect()->route('lanskap.index', ['node' => $request->integer('node_id')])->with('success', 'Data lanskap berhasil ditambahkan!');
     }
 
     public function update(Request $request, $id)
@@ -55,7 +68,7 @@ class LandscapeController extends Controller
             'user_id' => $request->user()->id, // petugas terakhir yang mengubah
         ]);
 
-        return redirect()->route('lanskap.index')->with('success', 'Data lanskap berhasil diperbarui!');
+        return redirect()->route('lanskap.index', ['node' => $entry->node_id])->with('success', 'Data lanskap berhasil diperbarui!');
     }
 
     public function destroy($id)
