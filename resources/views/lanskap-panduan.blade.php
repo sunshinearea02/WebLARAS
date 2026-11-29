@@ -11,7 +11,7 @@
         section[id] { scroll-margin-top: 118px; }
     </style>
 </head>
-<body class="bg-air-50 text-deep-900 min-h-screen">
+<body class="bg-cream-50 text-deep-900 min-h-screen">
 
     @include('partials.navbar', ['active' => 'lanskap'])
 

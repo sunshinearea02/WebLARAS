@@ -18,7 +18,7 @@
         thead th { position: sticky; top: 0; z-index: 1; }
     </style>
 </head>
-<body class="bg-air-50 text-deep-900 min-h-screen">
+<body class="bg-cream-50 text-deep-900 min-h-screen">
     @include('partials.navbar', ['active' => 'realtime'])
 
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 space-y-4">

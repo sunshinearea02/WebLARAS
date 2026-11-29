@@ -8,9 +8,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     @include('partials.theme')
     <style>
-        .edu-label { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #005a5a; }
-        .edu-toc a.is-active { background: #eaf5fb; color: #005a5a; }
-        .edu-toc a.is-active .material-symbols-outlined { color: #008080; }
+        .edu-label { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #1d2a62; }
+        .edu-toc a.is-active { background: #eaf1f7; color: #2e4e11; }
+        .edu-toc a.is-active .material-symbols-outlined { color: #437118; }
     </style>
 </head>
 @php
@@ -78,7 +78,7 @@
         'Laporkan warga yang belum ditemukan atau terluka kepada petugas posko.',
     ];
 @endphp
-<body class="bg-air-50 text-deep-900 min-h-screen flex flex-col">
+<body class="bg-cream-50 text-deep-900 min-h-screen flex flex-col">
 
     @include('partials.navbar', ['active' => 'edukasi'])
 

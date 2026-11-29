@@ -25,27 +25,27 @@
 
 <style>
     section[id] { scroll-margin-top: 88px; }
-    .nav-link { position: relative; padding: 22px 2px; font-size: 13.5px; font-weight: 500; color: #2b5150; white-space: nowrap; transition: color .15s; }
-    .nav-link:hover { color: #006e6e; }
-    .nav-link.is-active { color: #006e6e; font-weight: 600; }
-    .nav-link.is-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: #008080; }
-    .nav-pill { padding: 6px 12px; border-radius: 9999px; font-size: 13px; font-weight: 600; color: #2b5150; background: #f5fafd; border: 1px solid #d6eef8; white-space: nowrap; }
-    .nav-pill.is-active { color: #fff; background: #008080; border-color: #008080; }
+    .nav-link { position: relative; padding: 22px 2px; font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,.78); white-space: nowrap; transition: color .15s; }
+    .nav-link:hover { color: #fff; }
+    .nav-link.is-active { color: #afd06e; font-weight: 600; }
+    .nav-link.is-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: #afd06e; }
+    .nav-pill { padding: 6px 12px; border-radius: 9999px; font-size: 13px; font-weight: 600; color: #e2e6f1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); white-space: nowrap; }
+    .nav-pill.is-active { color: #1d2a62; background: #afd06e; border-color: #afd06e; }
     .no-scrollbar { scrollbar-width: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
 </style>
 
-<header class="sticky top-0 z-[1050] bg-white">
+<header class="sticky top-0 z-[1050] bg-deep-900 shadow-[0_2px_10px_-4px_rgba(18,27,68,.5)]">
     <!-- Baris utama -->
-    <div class="border-b border-air-300/70">
+    <div class="border-b border-white/10">
         <div class="max-w-[1200px] mx-auto px-4 sm:px-6 h-[64px] flex items-center gap-3 sm:gap-6 min-w-0">
             <a href="/" class="flex items-center gap-3 shrink-0" aria-label="LARAS, ke beranda">
-                <span class="w-10 h-10 rounded-xl bg-air-100 border border-air-300 flex items-center justify-center overflow-hidden">
+                <span class="w-10 h-10 rounded-xl bg-white flex items-center justify-center overflow-hidden">
                     <img src="/images/logo_laras.png" alt="" class="w-8 h-8 object-contain">
                 </span>
                 <span class="leading-tight">
-                    <span class="block text-[16px] font-bold tracking-tight text-deep-900 font-heading">LARAS</span>
-                    <span class="hidden sm:block text-[11px] text-deep-500">Peringatan Dini &amp; Evakuasi Longsor</span>
+                    <span class="block text-[16px] font-bold tracking-tight text-white font-heading">LARAS</span>
+                    <span class="hidden sm:block text-[11px] text-air-300">Peringatan Dini &amp; Evakuasi Longsor</span>
                 </span>
             </a>
 
@@ -64,10 +64,10 @@
                 @auth
                     <div class="relative" id="profilWrap">
                         <button type="button" id="profilBtn" aria-haspopup="true" aria-expanded="false" aria-label="Menu petugas {{ Auth::user()->name }}"
-                                class="inline-flex items-center gap-2 pl-1 pr-2 py-1 rounded-full border border-air-300 hover:bg-air-100 transition">
-                            <span class="w-8 h-8 rounded-full bg-teal-500 text-white flex items-center justify-center font-bold font-heading text-[14px]">{{ strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}</span>
-                            <span class="hidden sm:block text-[13px] font-semibold text-deep-800 max-w-[120px] truncate">{{ Auth::user()->name }}</span>
-                            <span class="material-symbols-outlined text-[18px] text-deep-500" aria-hidden="true">expand_more</span>
+                                class="inline-flex items-center gap-2 pl-1 pr-2 py-1 rounded-full border border-white/25 hover:bg-white/10 transition">
+                            <span class="w-8 h-8 rounded-full bg-teal-300 text-deep-900 flex items-center justify-center font-bold font-heading text-[14px]">{{ strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}</span>
+                            <span class="hidden sm:block text-[13px] font-semibold text-white max-w-[120px] truncate">{{ Auth::user()->name }}</span>
+                            <span class="material-symbols-outlined text-[18px] text-air-300" aria-hidden="true">expand_more</span>
                         </button>
                         <div id="profilMenu" class="hidden absolute right-0 mt-2 w-64 bg-white border border-air-300 rounded-xl shadow-float p-2 z-50">
                             <div class="px-2 py-2 border-b border-air-200 mb-1">
@@ -103,14 +103,14 @@
                         </div>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="inline-flex items-center px-4 py-2 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-[14px] font-semibold font-heading transition whitespace-nowrap">Masuk<span class="hidden sm:inline">&nbsp;Petugas</span></a>
+                    <a href="{{ route('login') }}" class="inline-flex items-center px-4 py-2 rounded-lg bg-teal-300 hover:bg-teal-200 text-deep-900 text-[14px] font-semibold font-heading transition whitespace-nowrap">Masuk<span class="hidden sm:inline">&nbsp;Petugas</span></a>
                 @endauth
             </div>
         </div>
     </div>
 
     <!-- Menu HP: bisa digeser -->
-    <nav class="lg:hidden border-b border-air-300/70 bg-white" aria-label="Menu utama">
+    <nav class="lg:hidden border-b border-white/10 bg-deep-900" aria-label="Menu utama">
         <div class="no-scrollbar overflow-x-auto px-4 py-2 flex gap-2">
             @foreach($menu as [$key, $label, $href, $icon])
                 <a href="{{ $href }}" data-nav="{{ $key }}" class="nav-pill {{ $active === $key ? 'is-active' : '' }}">{{ $label }}</a>

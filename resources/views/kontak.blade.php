@@ -9,10 +9,10 @@
     @include('partials.theme')
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <style>
-        .k-label { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #005a5a; }
+        .k-label { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #1d2a62; }
         .k-row { display: grid; grid-template-columns: 92px 1fr; gap: 2px 12px; font-size: 13.5px; }
-        .k-row dt { color: #5e9895; font-size: 12.5px; }
-        .k-row dd { color: #133332; }
+        .k-row dt { color: #6f7db0; font-size: 12.5px; }
+        .k-row dd { color: #1d2a62; }
         #kontakMap { height: 260px; z-index: 0; }
     </style>
 </head>
@@ -22,7 +22,7 @@
     $kab  = $K['bpbd_kab'];
     $maps = fn ($lat, $lng) => 'https://www.google.com/maps?q=' . $lat . ',' . $lng;
 @endphp
-<body class="bg-air-50 text-deep-900 min-h-screen flex flex-col">
+<body class="bg-cream-50 text-deep-900 min-h-screen flex flex-col">
 
     @include('partials.navbar', ['active' => 'kontak'])
 
@@ -67,7 +67,7 @@
                 <section class="card p-4 sm:p-5">
                     <div class="flex flex-wrap items-baseline justify-between gap-2">
                         <h2 class="k-label">{{ $kab['nama'] }}</h2>
-                        <span class="text-[11.5px] px-2 py-0.5 rounded-full bg-air-100 text-teal-700 font-semibold">Wilayah pantau LARAS</span>
+                        <span class="text-[11.5px] px-2 py-0.5 rounded-full bg-air-200 text-deep-800 font-semibold">Wilayah pantau LARAS</span>
                     </div>
                     <dl class="k-row mt-3">
                         <dt>Alamat</dt><dd>{{ $kab['alamat'] }}</dd>
@@ -95,7 +95,7 @@
 
                 <!-- BPBD kabupaten / kota lain -->
                 <a href="{{ $K['sumber_kabkota'] }}" target="_blank" rel="noopener" class="group card p-4 sm:p-5 flex items-center gap-4 hover:border-teal-500 transition">
-                    <span class="w-11 h-11 shrink-0 rounded-xl bg-air-100 text-teal-600 group-hover:bg-teal-500 group-hover:text-white flex items-center justify-center transition">
+                    <span class="w-11 h-11 shrink-0 rounded-xl bg-air-200 text-deep-800 group-hover:bg-teal-500 group-hover:text-white flex items-center justify-center transition">
                         <span class="material-symbols-outlined text-[22px]" aria-hidden="true">location_city</span>
                     </span>
                     <span class="flex-1 min-w-0">

@@ -993,7 +993,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         const CLOCK_SKEW_MS = isNaN(SERVER_NOW_MS) ? 0 : Date.now() - SERVER_NOW_MS;
     </script>
 </head>
-<body class="bg-air-50 antialiased text-deep-900 overflow-x-hidden">
+<body class="bg-cream-50 antialiased text-deep-900 overflow-x-hidden">
 
     @include('partials.navbar', ['active' => 'teknis'])
 
@@ -1022,15 +1022,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $bmkgUrl = 'https://www.bmkg.go.id/cuaca/prakiraan-cuaca/35'; // prakiraan cuaca Provinsi Jawa Timur
 @endphp
     <style>
-        .lv-label { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #005a5a; }
-        .lv-card { background: #fff; border: 1px solid #d6eef8; border-radius: .75rem; }
+        .lv-label { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #1d2a62; }
+        .lv-card { background: #fff; border: 1px solid #d6e4ef; border-radius: .75rem; }
         .lv-chart { position: relative; height: 150px; }
         .lv-nav { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #475569; }
         .lv-nav:hover { background: #e2e8f0; }
         .lv-help { margin-top: 10px; display: flex; gap: 6px; align-items: flex-start; padding: 7px 9px; border-radius: 8px;
-                   background: #f5fafd; border: 1px solid #d6eef8; font-size: 11.5px; line-height: 1.55; color: #2b5150; }
-        .lv-help .material-symbols-outlined { font-size: 16px; color: #008080; margin-top: 1px; }
-        .lv-help b { color: #133332; }
+                   background: #f5f8fb; border: 1px solid #d6e4ef; font-size: 11.5px; line-height: 1.55; color: #313d70; }
+        .lv-help .material-symbols-outlined { font-size: 16px; color: #437118; margin-top: 1px; }
+        .lv-help b { color: #1d2a62; }
     </style>
 
     <main class="max-w-[1200px] mx-auto px-4 sm:px-6 py-5">
@@ -1071,7 +1071,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                                 </p>
                             </div>
                         </div>
-                        <div class="mt-3 rounded-lg bg-white/70 border p-3" style="border-color: rgba(19,51,50,.08)">
+                        <div class="mt-3 rounded-lg bg-white/70 border p-3" style="border-color: rgba(29,42,98,.08)">
                             <p class="text-[13px] font-bold text-deep-900 flex items-center gap-1.5"><span class="material-symbols-outlined text-[17px] text-teal-600">checklist</span>Yang perlu Anda lakukan</p>
                             <ol id="wTodo" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[13px] text-deep-700"></ol>
                         </div>
@@ -1094,7 +1094,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                             @foreach($wCards as [$id, $ic, $title, $help])
                             <div id="{{ $id }}" class="lv-card p-3.5 flex flex-col gap-2">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="w-8 h-8 shrink-0 rounded-lg bg-air-100 text-teal-600 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">{{ $ic }}</span></span>
+                                    <span class="w-8 h-8 shrink-0 rounded-lg bg-air-200 text-deep-800 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">{{ $ic }}</span></span>
                                     <p class="text-[13px] font-semibold text-deep-900 flex-1">{{ $title }}</p>
                                     <span class="flex items-center gap-1.5">
                                         <span data-w="dot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
@@ -1309,7 +1309,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                 </section>
 
                 <section class="warga-only lv-card p-3.5 flex items-start gap-3">
-                    <span class="w-9 h-9 shrink-0 rounded-lg bg-air-100 text-teal-600 flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">update</span></span>
+                    <span class="w-9 h-9 shrink-0 rounded-lg bg-air-200 text-deep-800 flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">update</span></span>
                     <div class="min-w-0">
                         <p class="text-[11.5px] text-deep-500">Perkiraan 1 jam ke depan</p>
                         <p id="wForecast" class="text-[15px] font-bold text-deep-900">Sedang dihitung…</p>
@@ -1424,8 +1424,8 @@ function renderMoistureSlide() {
             datasets: [{
                 label: 'Kelembapan dangkal (%)',
                 data: slice.map(d => d.soil_moisture),
-                borderColor: '#008080',
-                backgroundColor: 'rgba(0,128,128,0.08)',
+                borderColor: '#437118',
+                backgroundColor: 'rgba(67,113,24,0.08)',
                 fill: true, tension: 0.4, pointRadius: 3, borderWidth: 2
             }]
         },
@@ -1451,8 +1451,8 @@ function renderMoistureDeepSlide() {
             datasets: [{
                 label: 'Kelembapan dalam (%)',
                 data: slice.map(d => d.moisture_percent_deep),
-                borderColor: '#133332',
-                backgroundColor: 'rgba(19,51,50,0.08)',
+                borderColor: '#1d2a62',
+                backgroundColor: 'rgba(29,42,98,0.08)',
                 fill: true, tension: 0.4, pointRadius: 3, borderWidth: 2
             }]
         },
@@ -1477,9 +1477,9 @@ function renderAccelSlide() {
         data: {
             labels: slice.map(d => fmtLabel(d.timestamp)),
             datasets: [
-                { label: 'X', data: slice.map(d => d.accel_x), borderColor: '#133332', tension: 0.4, pointRadius: 2, borderWidth: 1.5 },
-                { label: 'Y', data: slice.map(d => d.accel_y), borderColor: '#008080', tension: 0.4, pointRadius: 2, borderWidth: 1.5 },
-                { label: 'Z', data: slice.map(d => d.accel_z), borderColor: '#D68F14', tension: 0.4, pointRadius: 2, borderWidth: 1.5 }
+                { label: 'X', data: slice.map(d => d.accel_x), borderColor: '#1d2a62', tension: 0.4, pointRadius: 2, borderWidth: 1.5 },
+                { label: 'Y', data: slice.map(d => d.accel_y), borderColor: '#437118', tension: 0.4, pointRadius: 2, borderWidth: 1.5 },
+                { label: 'Z', data: slice.map(d => d.accel_z), borderColor: '#a99f45', tension: 0.4, pointRadius: 2, borderWidth: 1.5 }
             ]
         },
         options: {
@@ -1767,15 +1767,15 @@ function renderConfidenceChart(data) {
                 {
                     label: 'Keyakinan RF',
                     data: slice.map(d => d.rf_confidence != null ? parseFloat(d.rf_confidence) : null),
-                    borderColor: '#008080',
-                    backgroundColor: 'rgba(0,128,128,0.08)',
+                    borderColor: '#437118',
+                    backgroundColor: 'rgba(67,113,24,0.08)',
                     fill: false, tension: 0.4, pointRadius: 3, borderWidth: 2,
                     spanGaps: true
                 },
                 {
                     label: 'Keyakinan LSTM',
                     data: slice.map(d => d.lstm_confidence != null ? parseFloat(d.lstm_confidence) : null),
-                    borderColor: '#133332',
+                    borderColor: '#1d2a62',
                     backgroundColor: 'rgba(152,171,203,0.08)',
                     fill: false, tension: 0.4, pointRadius: 3, borderWidth: 2,
                     spanGaps: true
@@ -1783,7 +1783,7 @@ function renderConfidenceChart(data) {
                 {
                     label: 'Keyakinan prakiraan',
                     data: slice.map(d => d.forecast_confidence != null ? parseFloat(d.forecast_confidence) : null),
-                    borderColor: '#D68F14',
+                    borderColor: '#a99f45',
                     backgroundColor: 'rgba(152,171,203,0.08)',
                     fill: false, tension: 0.4, pointRadius: 3, borderWidth: 2,
                     borderDash: [4, 3],
@@ -1802,7 +1802,7 @@ function renderConfidenceChart(data) {
                 }
             },
             scales: {
-                y: { min: 0, max: 100, grid: { color: '#eef1f3' }, ticks: { callback: v => v + '%', color: '#133332' } },
+                y: { min: 0, max: 100, grid: { color: '#eef1f3' }, ticks: { callback: v => v + '%', color: '#1d2a62' } },
                 x: { grid: { color: '#eef1f3' } }
             }
         }
@@ -1837,15 +1837,15 @@ function renderForecastMoistureChart(data) {
                 {
                     label: 'Kelembapan aktual (%)',
                     data: histDataset,
-                    borderColor: '#008080',
-                    backgroundColor: 'rgba(0,128,128,0.08)',
+                    borderColor: '#437118',
+                    backgroundColor: 'rgba(67,113,24,0.08)',
                     fill: true, tension: 0.4, pointRadius: 3, borderWidth: 2,
                     spanGaps: false
                 },
                 {
                     label: 'Proyeksi +' + forecastInterval + ' menit',
                     data: projDataset,
-                    borderColor: '#D68F14',
+                    borderColor: '#a99f45',
                     backgroundColor: 'rgba(152,171,203,0.12)',
                     fill: true, tension: 0.4, pointRadius: 4, borderWidth: 2,
                     borderDash: [5, 4],
@@ -1861,7 +1861,7 @@ function renderForecastMoistureChart(data) {
                 annotation: {}
             },
             scales: {
-                y: { min: 0, max: 100, grid: { color: '#eef1f3' }, ticks: { callback: v => v + '%', color: '#133332' } },
+                y: { min: 0, max: 100, grid: { color: '#eef1f3' }, ticks: { callback: v => v + '%', color: '#1d2a62' } },
                 x: { grid: { color: '#eef1f3' } }
             }
         }
@@ -1963,8 +1963,8 @@ function renderPredictionChart(data) {
         type: 'line',
         data: {
             datasets: [
-                { label: 'Tercatat', data: tercatat, stepped: 'before', borderColor: '#0d9488', borderWidth: 3,
-                  pointRadius: 0, pointHoverRadius: 5, pointBackgroundColor: '#0d9488' },
+                { label: 'Tercatat', data: tercatat, stepped: 'before', borderColor: '#437118', borderWidth: 3,
+                  pointRadius: 0, pointHoverRadius: 5, pointBackgroundColor: '#437118' },
                 { label: 'Prediksi', data: prediksi, stepped: 'before', borderColor: '#a855f7', borderWidth: 3, borderDash: [7, 5],
                   pointRadius: 0, pointHoverRadius: 5, pointBackgroundColor: '#a855f7' },
             ],

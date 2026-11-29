@@ -16,7 +16,7 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
     </style>
 </head>
-<body class="bg-air-50 text-deep-900 min-h-screen">
+<body class="bg-cream-50 text-deep-900 min-h-screen">
 
     @include('partials.navbar', ['active' => 'petugas'])
 

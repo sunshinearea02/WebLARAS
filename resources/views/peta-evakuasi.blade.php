@@ -964,28 +964,27 @@ svg.leaflet-image-layer.leaflet-interactive path {
     /* Tombol bulat "+" di sisi kanan peta untuk membuka form laporan hambatan */
     .lapor-plus-btn {
         width: 46px; height: 46px; border-radius: 9999px;
-        background: #d97706; border: 3px solid #fff;
+        background: #d97706; border: 3px solid #fff; color: #fff;
         box-shadow: 0 4px 12px rgba(15, 23, 42, .35);
         display: flex; align-items: center; justify-content: center;
         cursor: pointer; transition: transform .15s, background .15s;
     }
-    .lapor-plus-btn:hover { background: #b45309; transform: scale(1.06); }
-    .lapor-plus-btn img { width: 22px; height: 22px; pointer-events: none; }
+    .lapor-plus-btn:hover { background: #b45309; color: #fff; transform: scale(1.06); }
+    .lapor-plus-btn .material-symbols-outlined { font-size: 26px; pointer-events: none; }
     .leaflet-control.lapor-plus-wrap { border: 0; background: transparent; box-shadow: none; }
     .ikon-inline { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; }
 
     /* Penanda posko: gambar tenda bulat dengan bingkai putih */
-    .posko-marker { border-radius: 9999px; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .45); background: #fff; }
+    .posko-marker { border-radius: 9999px; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .45); }
 
     /* Tombol "?" + panel legenda di pojok kanan bawah peta */
     .leaflet-control.legenda-wrap { border: 0; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     .legenda-btn {
-        width: 44px; height: 44px; border-radius: 9999px; background: #0f766e; border: 3px solid #fff;
-        box-shadow: 0 4px 12px rgba(15, 23, 42, .35); display: flex; align-items: center; justify-content: center;
-        cursor: pointer; transition: transform .15s, background .15s;
+        width: 48px; height: 48px; border-radius: 9999px; display: block; overflow: hidden; border: 3px solid #fff;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, .35); cursor: pointer; transition: transform .15s;
     }
-    .legenda-btn:hover { background: #115e59; transform: scale(1.06); }
-    .legenda-btn img { width: 22px; height: 22px; pointer-events: none; }
+    .legenda-btn:hover { transform: scale(1.06); }
+    .legenda-btn img { width: 100%; height: 100%; display: block; pointer-events: none; }
     .legenda-panel {
         display: none; width: 290px; max-width: calc(100vw - 48px); max-height: 430px; overflow-y: auto;
         background: #fff; border: 1px solid #cfe5ea; border-radius: 14px; padding: 14px 14px 10px;
@@ -1005,8 +1004,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .legenda-item .garis { width: 26px; border-top: 3px dashed #2563eb; margin-top: 10px; }
     .legenda-item b { display: block; font-size: 12.5px; }
     .legenda-item span { display: block; font-size: 11.5px; color: #475569; line-height: 1.4; }
-    .legenda-plus { width: 24px; height: 24px; border-radius: 9999px; background: #d97706; display: flex; align-items: center; justify-content: center; }
-    .legenda-plus img { width: 14px !important; height: 14px !important; }
+    .legenda-plus { width: 24px; height: 24px; border-radius: 9999px; background: #d97706; color: #fff; display: flex; align-items: center; justify-content: center; }
+    .legenda-plus .material-symbols-outlined { font-size: 18px; }
+    .legenda-peta { width: 24px; height: 24px; border-radius: 9999px; }
 
     /* Penanda "Posisi Anda": pin lokasi merah muda + cincin denyut di ujung pin */
     @keyframes posisiPulse { 0% { transform: scale(.5); opacity: .6; } 100% { transform: scale(2); opacity: 0; } }
@@ -1014,7 +1014,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .legenda-pin { width: 20px; height: 26px; }
 </style>
 </head>
-<body class="bg-air-50 text-deep-900 min-h-screen pb-12">
+<body class="bg-cream-50 text-deep-900 min-h-screen pb-12">
 
     @include('partials.navbar', ['active' => 'peta'])
 
@@ -1067,7 +1067,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="flex items-start gap-3">
                     <span class="w-10 h-10 shrink-0 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
-                        <img src="/images/icons/hazard-ditutup.svg" alt="" class="w-7 h-7">
+                        <img src="/images/icons/hazard-ditutup.png" alt="" class="w-7 h-7">
                     </span>
                     <div>
                         <h3 class="font-bold text-deep-900 text-[15px]">Hambatan jalan <span id="hazardCount" class="ml-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11.5px] font-semibold"></span></h3>
@@ -1085,8 +1085,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <section class="card p-4 sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h3 class="font-bold text-deep-900 text-[15px]">Titik pantau <span id="nodeCount" class="ml-1 px-2 py-0.5 rounded-full bg-air-100 text-teal-700 text-[11.5px] font-semibold"></span></h3>
-                    <p class="text-[12.5px] text-deep-500">Ketuk salah satu titik untuk melihat kondisi lereng di sekitarnya (radius ±100 m).</p>
+                    <h3 class="font-bold text-deep-900 text-[15px]">Titik pantau <span id="nodeCount" class="ml-1 px-2 py-0.5 rounded-full bg-air-200 text-deep-800 text-[11.5px] font-semibold"></span></h3>
+                    <p class="text-[12.5px] text-deep-500">Ketuk salah satu titik untuk melihat kondisi lereng di sekitarnya (radius ±50 m). Jarak antar titik pantau sekitar 100 m.</p>
                 </div>
                 @if(isset($canManage) && $canManage)
                 <button type="button" onclick="openNodeForm(null)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-[12.5px] font-semibold transition">
@@ -1420,7 +1420,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </style>
     <div id="larasDialog" class="fixed inset-0 z-[1400] hidden items-center justify-center bg-deep-900/45 px-4" role="alertdialog" aria-modal="true" aria-labelledby="ldTitle" aria-describedby="ldMsg">
         <div class="ld-pop w-full max-w-sm bg-white rounded-2xl shadow-float p-5 text-center">
-            <span id="ldIcon" class="mx-auto w-12 h-12 rounded-full flex items-center justify-center bg-air-100 text-teal-600">
+            <span id="ldIcon" class="mx-auto w-12 h-12 rounded-full flex items-center justify-center bg-air-200 text-deep-800">
                 <span class="material-symbols-outlined text-[26px]" aria-hidden="true">info</span>
             </span>
             <h3 id="ldTitle" class="mt-3 text-[16px] font-bold text-deep-900"></h3>
@@ -1457,7 +1457,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         const LD_TYPES = {
             success:  ['check_circle', 'bg-emerald-100 text-emerald-600', 'bg-teal-500 hover:bg-teal-600'],
             error:    ['error',        'bg-rose-100 text-rose-600',       'bg-teal-500 hover:bg-teal-600'],
-            info:     ['info',         'bg-air-100 text-teal-600',        'bg-teal-500 hover:bg-teal-600'],
+            info:     ['info',         'bg-air-200 text-deep-800',        'bg-teal-500 hover:bg-teal-600'],
             question: ['help',         'bg-amber-100 text-amber-600',     'bg-teal-500 hover:bg-teal-600'],
             danger:   ['delete',       'bg-rose-100 text-rose-600',       'bg-rose-600 hover:bg-rose-700'],
         };
@@ -1550,7 +1550,7 @@ let modePlus = false;        // true setelah tombol "+" ditekan, sampai pengguna
 function popupTambahLokasi(latlng) {
     const koordinat = `${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}`;
     const tombolPosko = CAN_MANAGE ? `
-        <button type="button" onclick="pilihLokasiPosko()" style="display:block;width:100%;font-size:12px;font-weight:700;color:#fff;background:#0d9488;padding:7px 10px;border-radius:8px;margin-top:6px">Tambah posko evakuasi</button>` : '';
+        <button type="button" onclick="pilihLokasiPosko()" style="display:block;width:100%;font-size:12px;font-weight:700;color:#fff;background:#437118;padding:7px 10px;border-radius:8px;margin-top:6px">Tambah posko evakuasi</button>` : '';
     return `
         <div style="font-family: Inter, sans-serif; min-width: 200px;">
             <p style="font-weight:700; font-size:13px; color:#0f172a; margin:0 0 2px;">Tambahkan lokasi di sini</p>
@@ -1640,7 +1640,7 @@ map.on('click', function (event) {
         // Posko evakuasi: gambar tenda bulat (file gambar, bukan emoji)
         function poskoIcon() {
             return L.icon({
-                iconUrl: '/images/icons/posko.webp',
+                iconUrl: '/images/icons/posko.png',
                 iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -20],
                 className: 'posko-marker',
             });
@@ -1649,10 +1649,10 @@ map.on('click', function (event) {
         // Laporan hambatan jalan: ikon gambar sesuai jenis hambatan
         function hazardImage(type) {
             type = type || '';
-            if (type.includes('Perbaikan')) return '/images/icons/hazard-perbaikan.svg';
-            if (type.includes('Genangan')) return '/images/icons/hazard-genangan.svg';
-            if (type.includes('Alternatif')) return '/images/icons/hazard-alternatif.svg';
-            return '/images/icons/hazard-ditutup.svg';
+            if (type.includes('Perbaikan')) return '/images/icons/hazard-perbaikan.png';
+            if (type.includes('Genangan')) return '/images/icons/hazard-genangan.png';
+            if (type.includes('Alternatif')) return '/images/icons/hazard-alternatif.png';
+            return '/images/icons/hazard-ditutup.png';
         }
         function hazardIcon(type) {
             return L.icon({
@@ -1663,8 +1663,8 @@ map.on('click', function (event) {
 
         const fmt = (v, u) => (v === null || v === undefined) ? '-' : `${v}${u}`;
 
-        // ===== Titik pantau: penjelasan bahasa awam + lingkaran radius 100 m =====
-        const RADIUS_M = 100;
+        // ===== Titik pantau: penjelasan bahasa awam + lingkaran radius 50 m (jarak antar node ±100 m) =====
+        const RADIUS_M = 50;
         const STATUS_INFO = {
             AMAN:    { label: 'Aman', icon: 'verified_user', box: 'bg-emerald-50 border-emerald-300', iconBox: 'bg-emerald-500 text-white', text: 'text-emerald-800',
                        arti: 'Lereng di sekitar titik ini stabil.',
@@ -1727,14 +1727,14 @@ map.on('click', function (event) {
             const warna = statusColor(effStatus(n));
             const list = bacaan.map(x => `<li style="display:flex;gap:6px;align-items:flex-start;margin:2px 0"><span style="width:8px;height:8px;border-radius:50%;background:${SEV_DOT[x.sev]};margin-top:5px;flex-shrink:0"></span><span>${esc(x.teks)}</span></li>`).join('');
             return `
-                <div style="font-family:Inter,sans-serif;width:240px;color:#133332">
+                <div style="font-family:Inter,sans-serif;width:240px;color:#1d2a62">
                     <p style="font-weight:700;font-size:13.5px;margin:0">${esc(n.node_name || n.node_code)}</p>
                     <p style="font-size:11px;color:#64748b;margin:1px 0 8px">Desa ${esc(n.desa || '-')} · area ±${RADIUS_M} m di sekitar titik ini</p>
                     <span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:${warna};padding:3px 10px;border-radius:999px">${esc(info.label)}</span>
                     <p style="font-size:12px;margin:8px 0 0;line-height:1.5"><b>Artinya:</b> ${esc(info.arti)}</p>
                     ${list ? `<p style="font-size:12px;margin:8px 0 0"><b>Kondisi saat ini:</b></p><ul style="list-style:none;padding:0;margin:2px 0 0;font-size:11.5px;color:#334155">${list}</ul>` : ''}
                     <p style="font-size:12px;margin:8px 0 0;line-height:1.5"><b>Prediksi 1 jam ke depan:</b> <span style="font-weight:600;color:${PRED_WARNA[prediksi.st] || '#64748b'}">${esc(prediksi.teks)}</span></p>
-                    <p style="font-size:12px;margin:8px 0 0;padding:6px 8px;border-radius:8px;background:#f5fafd;border:1px solid #d6eef8;line-height:1.5"><b>Yang perlu dilakukan:</b> ${esc(info.todo)}</p>
+                    <p style="font-size:12px;margin:8px 0 0;padding:6px 8px;border-radius:8px;background:#f5f8fb;border:1px solid #d6e4ef;line-height:1.5"><b>Yang perlu dilakukan:</b> ${esc(info.todo)}</p>
                     <p style="font-size:10.5px;color:#94a3b8;margin:6px 0 0">Data terakhir: ${n.last_at ? esc(n.last_at) : 'belum ada'}</p>
                 </div>`;
         }
@@ -1776,7 +1776,7 @@ map.on('click', function (event) {
                 : '<span style="font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;padding:2px 8px;border-radius:999px">Belum diverifikasi</span>';
             const aksi = CAN_VERIFY ? `
                 <div style="display:flex;gap:6px;margin-top:8px">
-                    ${ok ? '' : `<button type="button" onclick="verifikasiLaporan(${Number(h.id)})" style="flex:1;font-size:11px;font-weight:700;color:#fff;background:#0d9488;padding:5px 8px;border-radius:8px">Verifikasi</button>`}
+                    ${ok ? '' : `<button type="button" onclick="verifikasiLaporan(${Number(h.id)})" style="flex:1;font-size:11px;font-weight:700;color:#fff;background:#437118;padding:5px 8px;border-radius:8px">Verifikasi</button>`}
                     <button type="button" onclick="hapusLaporan(${Number(h.id)})" style="flex:1;font-size:11px;font-weight:700;color:#be123c;background:#ffe4e6;padding:5px 8px;border-radius:8px">Hapus</button>
                 </div>` : '';
             return `
@@ -2036,7 +2036,7 @@ map.on('click', function (event) {
                 <div><b>Ungu - Stasiun utama</b><span>Raspberry Pi: menerima data semua node lewat LoRa dan menjalankan analisis AI.</span></div></div>
 
             <p class="legenda-grup">Evakuasi</p>
-            <div class="legenda-item"><div class="simbol"><img src="/images/icons/posko.webp" alt="" style="border-radius:9999px"></div>
+            <div class="legenda-item"><div class="simbol"><img src="/images/icons/posko.png" alt="" style="border-radius:9999px"></div>
                 <div><b>Posko evakuasi</b><span>Tempat mengungsi. Ketuk ikon untuk melihat kapasitas dan petunjuk arah.</span></div></div>
             <div class="legenda-item"><div class="simbol"><svg class="legenda-pin" viewBox="0 0 34 44"><path d="M17 1C8.7 1 2 7.6 2 15.8 2 27 17 43 17 43s15-16 15-27.2C32 7.6 25.3 1 17 1z" fill="#db2777" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="15.5" r="5.5" fill="#fff"/></svg></div>
                 <div><b>Posisi Anda</b><span>Lokasi Anda saat ini, titik awal rute evakuasi.</span></div></div>
@@ -2044,18 +2044,20 @@ map.on('click', function (event) {
                 <div><b>Rute evakuasi</b><span>Jalur jalan kaki dari posisi Anda ke posko, menghindari jalan yang sedang diperbaiki. Ketuk garis untuk jarak & waktu tempuh.</span></div></div>
 
             <p class="legenda-grup">Laporan hambatan jalan</p>
-            <div class="legenda-item"><div class="simbol"><img src="/images/icons/hazard-ditutup.svg" alt=""></div>
+            <div class="legenda-item"><div class="simbol"><img src="/images/icons/hazard-ditutup.png" alt=""></div>
                 <div><b>Jalan ditutup / longsor</b><span>Jalan tertimbun atau ditutup. Jangan dilewati.</span></div></div>
-            <div class="legenda-item"><div class="simbol"><img src="/images/icons/hazard-perbaikan.svg" alt=""></div>
+            <div class="legenda-item"><div class="simbol"><img src="/images/icons/hazard-perbaikan.png" alt=""></div>
                 <div><b>Perbaikan jalan</b><span>Ada perbaikan atau perawatan. Lewati dengan hati-hati.</span></div></div>
-            <div class="legenda-item"><div class="simbol"><img src="/images/icons/hazard-genangan.svg" alt=""></div>
+            <div class="legenda-item"><div class="simbol"><img src="/images/icons/hazard-genangan.png" alt=""></div>
                 <div><b>Genangan air / licin</b><span>Jalan tergenang atau licin. Waspada saat melintas.</span></div></div>
-            <div class="legenda-item"><div class="simbol"><img src="/images/icons/hazard-alternatif.svg" alt=""></div>
+            <div class="legenda-item"><div class="simbol"><img src="/images/icons/hazard-alternatif.png" alt=""></div>
                 <div><b>Jalur alternatif aman</b><span>Jalan pengganti yang aman dilalui.</span></div></div>
-            <div class="legenda-item"><div class="simbol"><img src="/images/icons/hazard-ditutup.svg" alt="" style="opacity:.75"></div>
+            <div class="legenda-item"><div class="simbol"><img src="/images/icons/hazard-ditutup.png" alt="" style="opacity:.75"></div>
                 <div><b>Ikon sedikit pudar</b><span>Laporan warga yang belum diverifikasi kader.</span></div></div>
-            <div class="legenda-item"><div class="simbol"><span class="legenda-plus"><img src="/images/icons/plus.svg" alt=""></span></div>
-                <div><b>Tombol tambah</b><span>Siapa pun bisa melaporkan hambatan atau penutupan jalan ke peta.</span></div></div>`;
+            <div class="legenda-item"><div class="simbol"><span class="legenda-plus"><span class="material-symbols-outlined">add</span></span></div>
+                <div><b>Tombol tambah</b><span>Ketuk lalu pilih titik di peta untuk melaporkan hambatan atau penutupan jalan.</span></div></div>
+            <div class="legenda-item"><div class="simbol"><img class="legenda-peta" src="/images/icons/peta.png" alt=""></div>
+                <div><b>Tombol legenda</b><span>Membuka daftar arti simbol di peta ini.</span></div></div>`;
 
         const LegendaControl = L.Control.extend({
             options: { position: 'bottomright' },
@@ -2067,7 +2069,7 @@ map.on('click', function (event) {
                 btn.href = '#';
                 btn.title = 'Arti simbol di peta';
                 btn.setAttribute('aria-label', 'Tampilkan legenda peta');
-                btn.innerHTML = '<img src="/images/icons/bantuan.svg" alt="">';
+                btn.innerHTML = '<img src="/images/icons/peta.png" alt="">';
                 L.DomEvent.disableClickPropagation(wrap);
                 L.DomEvent.disableScrollPropagation(wrap);
                 L.DomEvent.on(btn, 'click', e => { L.DomEvent.preventDefault(e); panel.classList.toggle('terbuka'); });
@@ -2083,7 +2085,7 @@ map.on('click', function (event) {
             onAdd: function (map) {
                 const container = L.DomUtil.create('div', 'leaflet-control lapor-plus-wrap');
                 const btn = L.DomUtil.create('a', 'lapor-plus-btn', container);
-                btn.innerHTML = '<img src="/images/icons/plus.svg" alt="">';
+                btn.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">add</span>';
                 btn.title = 'Laporkan hambatan / penutupan jalan';
                 btn.setAttribute('aria-label', 'Laporkan hambatan jalan');
                 btn.href = '#';
@@ -2488,7 +2490,7 @@ map.on('click', function (event) {
                 <div>
                     <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Jenis Hambatan</label>
                     <div class="flex items-center gap-2">
-                        <img id="road_type_icon" src="/images/icons/hazard-ditutup.svg" alt="" class="w-8 h-8 shrink-0">
+                        <img id="road_type_icon" src="/images/icons/hazard-ditutup.png" alt="" class="w-8 h-8 shrink-0">
                         <select id="road_type" onchange="document.getElementById('road_type_icon').src = hazardImage(this.value)" class="w-full px-3 py-2 border border-air-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
                             <option value="Jalan Ditutup / Longsor">Jalan Ditutup / Tertimbun Longsor</option>
                             <option value="Perbaikan Jalan">Perbaikan / Perawatan Jalan</option>

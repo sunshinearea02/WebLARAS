@@ -984,7 +984,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         
     </style>
 </head>
-<body class="bg-white antialiased text-deep-900 overflow-x-hidden">
+<body class="bg-cream-50 antialiased text-deep-900 overflow-x-hidden">
 
     @include('partials.navbar', ['active' => 'home'])
 
@@ -999,19 +999,21 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $adaCuaca = $cuaca && ! in_array($cuaca, ['Memuat...', 'Gagal memuat cuaca', 'Tidak tersedia', 'N/A'], true);
 
     $layanan = [
-        ['monitoring', 'Pemantauan & evakuasi', 'Status lereng & rute ke posko', route('peta-evakuasi.index')],
-        ['add_road', 'Lapor jalan', 'Jalan tertutup / rusak', route('peta-evakuasi.index') . '#lapor-jalan'],
-        ['smart_toy', 'Tanya LARAS', 'Asisten tanya-jawab', route('chatbot.index')],
-        ['menu_book', 'Edukasi', 'Siap hadapi longsor', route('edukasi.index')],
-        ['call', 'Kontak darurat', 'BPBD & Pusdalops', route('kontak.index')],
+        ['/images/icons/peta.png', 'Pemantauan & evakuasi', 'Status lereng & rute ke posko', route('peta-evakuasi.index')],
+        ['/images/icons/hazard-ditutup.png', 'Lapor jalan', 'Jalan tertutup / rusak', route('peta-evakuasi.index') . '#lapor-jalan'],
+        ['/images/icons/chat.png', 'Tanya LARAS', 'Asisten tanya-jawab', route('chatbot.index')],
+        ['/images/icons/edukasi.svg', 'Edukasi', 'Siap hadapi longsor', route('edukasi.index')],
+        ['/images/icons/telepon.png', 'Kontak darurat', 'BPBD & Pusdalops', route('kontak.index')],
+        // tautan luar: dibuka di tab baru
+        ['/images/icons/cuaca.svg', 'Info cuaca BMKG', 'Prakiraan cuaca terkini', 'https://www.bmkg.go.id/cuaca/prakiraan-cuaca/35'],
     ];
     $fitur = [
-        ['sensors', 'Pemantauan lereng 24 jam', 'Alat di lereng memeriksa kebasahan tanah, hujan, dan gerakan tanah terus-menerus.'],
-        ['update', 'Perkiraan 1 jam ke depan', 'Memperkirakan kondisi lereng supaya warga punya waktu bersiap.'],
-        ['forum', 'Peringatan lewat WhatsApp', 'Dicek kader desa terlebih dahulu, lalu dikirim ke WhatsApp warga.'],
-        ['route', 'Peta & rute evakuasi', 'Menunjukkan jalan menuju posko terdekat dari lokasi Anda.'],
-        ['add_road', 'Laporan kondisi jalan', 'Warga dapat menandai jalan tertutup agar orang lain mencari jalan lain.'],
-        ['signal_cellular_off', 'Tetap bekerja tanpa sinyal', 'Bertenaga surya dan tidak bergantung pada sinyal seluler.'],
+        ['/images/icons/sensor.svg', 'Pemantauan lereng 24 jam', 'Alat di lereng memeriksa kebasahan tanah, hujan, dan gerakan tanah terus-menerus.'],
+        ['/images/icons/jam.svg', 'Perkiraan 1 jam ke depan', 'Memperkirakan kondisi lereng supaya warga punya waktu bersiap.'],
+        ['/images/icons/wa-peringatan.svg', 'Peringatan lewat WhatsApp', 'Dicek kader desa terlebih dahulu, lalu dikirim ke WhatsApp warga.'],
+        ['/images/icons/rute.svg', 'Peta & rute evakuasi', 'Menunjukkan jalan menuju posko terdekat dari lokasi Anda.'],
+        ['/images/icons/hazard-ditutup.png', 'Laporan kondisi jalan', 'Warga dapat menandai jalan tertutup agar orang lain mencari jalan lain.'],
+        ['/images/icons/surya.svg', 'Tetap bekerja tanpa sinyal', 'Bertenaga surya dan tidak bergantung pada sinyal seluler.'],
     ];
     $panduan = [
         ['Cek status lereng', 'Buka <b>Pemantauan &amp; Evakuasi</b>, pilih desa, lalu ketuk titik pantau untuk melihat kondisinya.'],
@@ -1028,7 +1030,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 @endphp
 
     <style>
-        .home-label { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #005a5a; }
+        .home-label { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #1d2a62; }
     </style>
 
     <!-- ===================== HERO ===================== -->
@@ -1066,16 +1068,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <section id="layanan" class="lg:col-span-8 card p-4 sm:p-5 flex flex-col">
                 <h2 class="home-label">Layanan cepat</h2>
-                <div class="mt-3 flex-1 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <div class="mt-3 flex-1 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     @foreach($layanan as [$ic, $judul, $ket, $href])
-                        <a href="{{ $href }}" class="group rounded-xl border border-air-300 hover:border-teal-500 hover:shadow-lift p-3 flex flex-col gap-2 transition last:col-span-2 sm:last:col-span-1">
-                            <span class="w-9 h-9 rounded-lg bg-air-100 text-teal-600 group-hover:bg-teal-500 group-hover:text-white flex items-center justify-center transition">
-                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{ $ic }}</span>
-                            </span>
+                        @php $luar = str_starts_with($href, 'http') && ! str_starts_with($href, url('/')); @endphp
+                        <a href="{{ $href }}" @if($luar) target="_blank" rel="noopener" @endif class="group rounded-xl border border-air-300 hover:border-teal-500 hover:shadow-lift p-3 flex flex-col gap-2 transition">
+                            <img src="{{ $ic }}" alt="" class="w-11 h-11 rounded-full group-hover:scale-105 transition">
                             <span class="block text-[13.5px] font-semibold text-deep-900 leading-snug">{{ $judul }}</span>
                             <span class="block text-[12px] text-deep-500 leading-snug -mt-1">{{ $ket }}</span>
-                            <span class="mt-auto pt-1 hidden sm:inline-flex w-6 h-6 rounded-full bg-air-100 text-teal-600 group-hover:bg-teal-500 group-hover:text-white items-center justify-center transition">
-                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+                            <span class="mt-auto pt-1 hidden sm:inline-flex w-6 h-6 rounded-full bg-air-200 text-deep-800 group-hover:bg-teal-500 group-hover:text-white items-center justify-center transition">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">{{ $luar ? 'open_in_new' : 'chevron_right' }}</span>
                             </span>
                         </a>
                     @endforeach
@@ -1110,9 +1111,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                 <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-1">
                     @foreach($fitur as [$ic, $judul, $ket])
                         <div class="flex gap-3 py-2.5">
-                            <span class="w-9 h-9 shrink-0 rounded-lg bg-air-100 text-teal-600 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{ $ic }}</span>
-                            </span>
+                            <img src="{{ $ic }}" alt="" class="w-10 h-10 shrink-0 rounded-full">
                             <span>
                                 <span class="block text-[13.5px] font-semibold text-deep-900">{{ $judul }}</span>
                                 <span class="block text-[12px] text-deep-500 leading-relaxed mt-0.5">{{ $ket }}</span>

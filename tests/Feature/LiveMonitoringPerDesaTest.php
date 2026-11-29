@@ -113,7 +113,7 @@ class LiveMonitoringPerDesaTest extends TestCase
             ->assertDontSee('id="statusDesa"', false)         // kartu status desa sudah dihapus
             ->assertSee('Prediksi 1 jam ke depan', false)
             ->assertSee('Pemantauan Lereng &amp; Rute Evakuasi', false)
-            ->assertSee('RADIUS_M = 100', false)              // lingkaran & penjelasan radius 100 m
+            ->assertSee('RADIUS_M = 50', false)               // lingkaran radius 50 m (jarak antar node ±100 m)
             ->assertSee('nodes-now', false)                   // diperbarui otomatis
             ->assertSee('"desa":"Pacet"', false)
             ->getContent();

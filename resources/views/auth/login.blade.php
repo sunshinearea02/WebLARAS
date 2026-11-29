@@ -12,7 +12,7 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
     </style>
 </head>
-<body class="bg-air-50 text-deep-900 min-h-screen flex flex-col justify-between">
+<body class="bg-cream-50 text-deep-900 min-h-screen flex flex-col justify-between">
 
     @include('partials.navbar', ['active' => null])
 

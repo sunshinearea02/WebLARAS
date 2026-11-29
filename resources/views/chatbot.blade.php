@@ -26,7 +26,7 @@
         ['rainy', 'Bagaimana cuaca di Pacet hari ini?'],
     ];
 @endphp
-<body class="bg-air-50 text-deep-900 min-h-screen flex flex-col">
+<body class="bg-cream-50 text-deep-900 min-h-screen flex flex-col">
 
     @include('partials.navbar', ['active' => 'chatbot'])
 
@@ -49,7 +49,7 @@
                     </span>
                     <div class="min-w-0">
                         <p class="text-[14px] font-semibold text-deep-900 leading-tight">LARAS</p>
-                        <p class="text-[11.5px] text-deep-500">{{ $isStaff ? 'Mode petugas: jawaban memuat data teknis' : 'Menjawab dengan bahasa sederhana' }}</p>
+                        <p class="text-[11.5px] text-deep-500">Tanya kondisi lereng, cuaca, posko, dan persiapan longsor</p>
                     </div>
                     <button type="button" onclick="resetChat()" class="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-deep-600 hover:bg-air-100">
                         <span class="material-symbols-outlined text-[17px]" aria-hidden="true">restart_alt</span><span class="hidden sm:inline">Percakapan baru</span>

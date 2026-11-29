@@ -13,9 +13,16 @@
 
 <style>
     .fab { width: 56px; height: 56px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center;
-           color: #fff; box-shadow: 0 8px 24px -4px rgba(19, 51, 50, .35); transition: transform .15s ease, background-color .15s ease; }
+           color: #fff; box-shadow: 0 8px 24px -4px rgba(29,42,98, .35); transition: transform .15s ease, background-color .15s ease; }
     .fab:hover { transform: translateY(-2px); }
-    .fab:focus-visible { outline: 3px solid #BFE3F2; outline-offset: 2px; }
+    .fab:focus-visible { outline: 3px solid #bcd2e5; outline-offset: 2px; }
+    /* tombol bergambar: gambar bulat memenuhi tombol; saat panel terbuka berganti tanda silang */
+    .fab-img { position: relative; overflow: hidden; background: #0b6e72; }
+    #fabCallBtn.fab-img { background: #dc1d4a; }
+    .fab-img .fab-ikon { width: 100%; height: 100%; display: block; }
+    .fab-img .fab-tutup { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: #fff; }
+    .fab-img[aria-expanded="true"] .fab-ikon { display: none; }
+    .fab-img[aria-expanded="true"] .fab-tutup { display: flex; }
     .fab-panel { transform-origin: bottom right; transition: opacity .15s ease, transform .15s ease; }
     .fab-panel[data-open="false"] { opacity: 0; transform: translateY(8px) scale(.98); pointer-events: none; visibility: hidden; }
     .fab-panel[data-open="true"]  { opacity: 1; transform: none; visibility: visible; }
@@ -116,12 +123,14 @@
     @endunless
 
     <!-- TOMBOL -->
-    <button type="button" id="fabCallBtn" class="fab bg-rose-600 hover:bg-rose-700" aria-controls="fabCallPanel" aria-expanded="false" aria-label="Kontak darurat" title="Kontak darurat">
-        <span class="material-symbols-outlined text-[26px]" aria-hidden="true">call</span>
+    <button type="button" id="fabCallBtn" class="fab fab-img" aria-controls="fabCallPanel" aria-expanded="false" aria-label="Kontak darurat" title="Kontak darurat">
+        <img src="/images/icons/telepon.png" alt="" class="fab-ikon">
+        <span class="fab-tutup material-symbols-outlined text-[26px]" aria-hidden="true">close</span>
     </button>
     @unless($hideChat)
-    <button type="button" id="fabChatBtn" class="fab bg-teal-500 hover:bg-teal-600" aria-controls="fabChatPanel" aria-expanded="false" aria-label="Tanya LARAS" title="Tanya LARAS">
-        <span class="material-symbols-outlined text-[26px]" aria-hidden="true">chat</span>
+    <button type="button" id="fabChatBtn" class="fab fab-img" aria-controls="fabChatPanel" aria-expanded="false" aria-label="Tanya LARAS" title="Tanya LARAS">
+        <img src="/images/icons/chat.png" alt="" class="fab-ikon">
+        <span class="fab-tutup material-symbols-outlined text-[26px]" aria-hidden="true">close</span>
     </button>
     @endunless
 </div>
@@ -137,7 +146,6 @@
         if (!panel || !btn) return;
         panel.dataset.open = open ? 'true' : 'false';
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (key === 'chat') btn.querySelector('.material-symbols-outlined').textContent = open ? 'close' : 'chat';
         if (open && key === 'chat') setTimeout(() => document.getElementById('fabChatInput')?.focus(), 50);
     }
     function toggle(key) {

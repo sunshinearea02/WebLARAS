@@ -10,7 +10,7 @@
         <meta http-equiv="refresh" content="30">
     @endif
 </head>
-<body class="bg-air-50 text-deep-900 min-h-screen pb-12">
+<body class="bg-cream-50 text-deep-900 min-h-screen pb-12">
 
     @include('partials.navbar', ['active' => 'verifikasi'])
 
