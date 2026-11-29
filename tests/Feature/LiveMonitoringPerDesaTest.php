@@ -81,7 +81,10 @@ class LiveMonitoringPerDesaTest extends TestCase
 
             $this->actingAs($user)->get('/')
                 ->assertOk()
-                ->assertSee(route('teknis.index'), false)       // tautan Data Teknis di menu profil
+                ->assertSee(route('teknis.index'), false)       // Dashboard Sensor di navbar & menu profil
+                ->assertSee('Dashboard Sensor')
+                ->assertSee('Data Lanskap')
+                ->assertSee(route('lanskap.index'), false)
                 ->assertDontSee('id="dashboard-page"', false)
                 ->assertDontSee('Wilayah pilot Kec. Pacet');    // pita atas sudah dihapus
 
@@ -146,6 +149,7 @@ class LiveMonitoringPerDesaTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Pemantauan &amp; Evakuasi', false)
+            ->assertDontSee('Dashboard Sensor')                 // menu petugas tidak tampil untuk warga
             ->assertDontSee('Pantauan Lereng')
             ->assertSee("location.hash === '#live'", false);  // /#live lama dialihkan ke peta
     }
