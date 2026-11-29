@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Tetap bekerja tanpa sinyal">
+  <circle cx="48" cy="48" r="48" fill="#AFD06E"/>
+  <!-- matahari + panel surya -->
+  <g stroke="#1D2A62" stroke-width="4" stroke-linecap="round">
+    <path d="M66 15 v5 M66 38 v5 M52 29 h5 M75 29 h5 M56 19 l3 3 M73 36 l3 3 M76 19 l-3 3 M59 36 l-3 3"/>
+  </g>
+  <circle cx="66" cy="29" r="6" fill="#1D2A62"/>
+  <path d="M22 66 L32 44 H62 L52 66z" fill="#1D2A62"/>
+  <path d="M37 44 L27 66 M47 44 L37 66 M57 44 L47 66 M27 55 H57" stroke="#AFD06E" stroke-width="2.5"/>
+  <path d="M42 66 V75 M34 75 H50" stroke="#1D2A62" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -13,7 +13,7 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
     </style>
 </head>
-<body class="bg-air-50 text-deep-900 min-h-screen">
+<body class="bg-cream-50 text-deep-900 min-h-screen">
 
     <!-- NAVBAR CONTROL CENTER -->
         @include('partials.navbar', ['active' => 'lanskap'])
@@ -23,11 +23,10 @@
 
         <!-- HEADER BANNER -->
         <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-blue-600 font-mono">Karakterisasi Lokasi</span>
-            <h2 class="text-3xl font-black text-slate-900 mt-1">Data Lanskap &amp; Kondisi Lapangan</h2>
+            <h2 class="text-3xl font-black text-slate-900">Data Lanskap &amp; Kondisi Lapangan</h2>
             <p class="text-slate-500 mt-1.5 text-sm max-w-2xl">Isi data kualitatif kondisi lereng dalam radius 50 m dari setiap node sensor. Data ini melengkapi telemetri sensor untuk konteks penilaian risiko.</p>
             <a href="{{ route('lanskap.panduan') }}"
-               class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-air-100 border border-air-300 text-teal-700 text-xs font-bold hover:bg-air-200 transition">
+               class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-air-200 border border-air-300 text-deep-800 text-xs font-bold hover:bg-air-200 transition">
                 <span class="material-symbols-outlined text-[18px]">menu_book</span>
                 Panduan Pengisian untuk Kader
             </a>

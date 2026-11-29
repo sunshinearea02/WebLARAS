@@ -8,10 +8,10 @@
     @include('partials.theme')
     <style>
         html { scroll-behavior: smooth; }
-        section[id] { scroll-margin-top: 96px; }
+        section[id] { scroll-margin-top: 118px; }
     </style>
 </head>
-<body class="bg-air-50 text-deep-900 min-h-screen">
+<body class="bg-cream-50 text-deep-900 min-h-screen">
 
     @include('partials.navbar', ['active' => 'lanskap'])
 
@@ -22,8 +22,7 @@
             <a href="{{ route('lanskap.index') }}" class="inline-flex items-center gap-1 text-xs font-bold text-teal-600 hover:underline">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span> Kembali ke Data Lanskap
             </a>
-            <span class="block mt-4 text-xs font-bold uppercase tracking-widest text-teal-600 font-mono">Panduan Kader</span>
-            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Panduan Pengisian Data Lanskap</h2>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-4">Panduan Pengisian Data Lanskap</h2>
             <p class="text-slate-500 mt-2 text-sm max-w-2xl leading-relaxed">
                 Panduan ini menjelaskan cara menilai setiap kolom di form Data Lanskap langsung di lapangan:
                 apa yang diamati, cara mengukurnya, ciri setiap pilihan, dan sumber rujukannya.

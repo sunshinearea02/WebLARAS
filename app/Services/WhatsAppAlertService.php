@@ -633,7 +633,7 @@ class WhatsAppAlertService
                 'Dahulukan lansia, anak-anak, ibu hamil, dan penyandang disabilitas.',
                 'Lakukan check-in kepada petugas setelah tiba di posko.',
                 '',
-                'Kontak darurat : 112 | BPBD (031) 99860466',
+                'Kontak darurat : 117 | Pusdalops BPBD Jatim (WA) +62 812 317 80000 | BPBD Kab. Mojokerto 0811-3639-887',
             ]),
             'WASPADA' => array_merge([
                 '*PERINGATAN DINI LONGSOR*',

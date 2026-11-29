@@ -275,7 +275,7 @@ class ChatbotController extends Controller
         $L[] = '- Isi tas siaga: dokumen penting (KTP, KK, surat tanah) dalam plastik, obat-obatan pribadi, senter dan baterai, air minum dan makanan ringan, uang tunai, pakaian ganti, jas hujan, peluit, power bank, nomor penting.';
         $L[] = '- Setelah longsor: jangan kembali ke lokasi sebelum dinyatakan aman oleh BPBD/kader, waspadai longsor susulan, laporkan korban/kerusakan.';
         $L[] = '- Cara kerja: sensor kelembapan tanah 2 kedalaman, penakar hujan, dan sensor gerak (IMU) di lereng mengirim data lewat radio LoRa 920 MHz ke gateway Raspberry Pi di posko; AI (Random Forest + LSTM + aturan fisik) menilai status dan memperkirakan 60 menit ke depan; peringatan dikirim ke kader.';
-        $L[] = '- Kontak darurat: 112 (gratis, bisa saat HP terkunci), BNPB 117, Basarnas 115, BPBD setempat (031) 99860466.';
+        $L[] = '- Kontak darurat (mengikuti BPBD Provinsi Jawa Timur): 117; Pusdalops PB BPBD Jatim via WhatsApp +62 812 317 80000 atau +62 813 3200 9050; BPBD Kabupaten Mojokerto: Pusdalops 0811-3639-887, kantor (0321) 325470; darurat umum 112 (gratis). Daftar lengkap di halaman Kontak & Alamat web LARAS (/kontak-darurat).';
 
         $L[] = '';
         $L[] = '== ATURAN MENJAWAB ==';
@@ -428,7 +428,7 @@ class ChatbotController extends Controller
             return "Isi tas siaga bencana:\n1. Dokumen penting (KTP, KK, surat tanah) dalam plastik.\n2. Obat-obatan pribadi dan P3K.\n3. Senter, baterai cadangan, dan power bank.\n4. Air minum, makanan ringan, dan uang tunai.\n5. Pakaian ganti, jas hujan, dan peluit.\nLetakkan tas di dekat pintu agar mudah dibawa saat harus mengungsi.";
         }
         if ($has(['nomor', 'telepon', 'kontak', 'hubungi', 'darurat'])) {
-            return "Nomor darurat:\n1. 112, panggilan darurat gratis (bisa saat HP terkunci).\n2. BNPB 117.\n3. Basarnas 115 untuk pencarian dan pertolongan.\n4. BPBD setempat (031) 99860466.";
+            return "Nomor darurat:\n1. 117, layanan darurat bencana.\n2. Pusdalops PB BPBD Jatim (WhatsApp): +62 812 317 80000 atau +62 813 3200 9050.\n3. BPBD Kabupaten Mojokerto: Pusdalops 0811-3639-887, kantor (0321) 325470.\n4. 112, panggilan darurat umum gratis.\nAlamat lengkap ada di halaman Kontak & Alamat (/kontak-darurat).";
         }
         if ($has(['cuaca', 'bmkg', 'suhu'])) {
             $w = $ctx['cuaca'];
