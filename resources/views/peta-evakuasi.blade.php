@@ -1029,11 +1029,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
                     Garis biru adalah rute jalan kaki dari posisi Anda ke posko terdekat.
                 </p>
             </div>
-            @can('kelola-data')
-            <a href="{{ route('teknis.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-air-300 bg-white hover:bg-air-100 text-[12.5px] font-semibold text-teal-700">
-                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">monitoring</span>Data teknis
-            </a>
-            @endcan
         </div>
 
         <!-- Pilih desa -->

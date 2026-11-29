@@ -16,6 +16,13 @@
         ['kontak',  'Kontak',          route('kontak.index'),          'call'],
     ];
 
+    // Menu khusus admin & kader
+    $petugas = auth()->check() && auth()->user()->can('kelola-data');
+    if ($petugas) {
+        $menu[] = ['lanskap', 'Data Lanskap',     route('lanskap.index'), 'landscape'];
+        $menu[] = ['teknis',  'Dashboard Sensor', route('teknis.index'),  'monitoring'];
+    }
+
     // Jumlah peringatan yang menunggu verifikasi kader (hanya untuk petugas)
     $pendingVerif = 0;
     if (auth()->check() && auth()->user()->isStaff()) {
@@ -45,11 +52,11 @@
                 </span>
                 <span class="leading-tight">
                     <span class="block text-[16px] font-bold tracking-tight text-white font-heading">LARAS</span>
-                    <span class="hidden sm:block text-[11px] text-air-300">Peringatan Dini &amp; Evakuasi Longsor</span>
+                    <span class="hidden {{ $petugas ? 'xl:block' : 'sm:block' }} text-[11px] text-air-300">Peringatan Dini &amp; Evakuasi Longsor</span>
                 </span>
             </a>
 
-            <nav class="hidden lg:flex items-center gap-7 self-stretch" aria-label="Menu utama">
+            <nav class="hidden lg:flex items-center {{ $petugas ? 'gap-4 xl:gap-5' : 'gap-7' }} self-stretch" aria-label="Menu utama">
                 @foreach($menu as [$key, $label, $href])
                     <a href="{{ $href }}" data-nav="{{ $key }}" class="nav-link {{ $active === $key ? 'is-active' : '' }}">{{ $label }}</a>
                 @endforeach
@@ -66,7 +73,7 @@
                         <button type="button" id="profilBtn" aria-haspopup="true" aria-expanded="false" aria-label="Menu petugas {{ Auth::user()->name }}"
                                 class="inline-flex items-center gap-2 pl-1 pr-2 py-1 rounded-full border border-white/25 hover:bg-white/10 transition">
                             <span class="w-8 h-8 rounded-full bg-teal-300 text-deep-900 flex items-center justify-center font-bold font-heading text-[14px]">{{ strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}</span>
-                            <span class="hidden sm:block text-[13px] font-semibold text-white max-w-[120px] truncate">{{ Auth::user()->name }}</span>
+                            <span class="hidden xl:block text-[13px] font-semibold text-white max-w-[120px] truncate">{{ Auth::user()->name }}</span>
                             <span class="material-symbols-outlined text-[18px] text-air-300" aria-hidden="true">expand_more</span>
                         </button>
                         <div id="profilMenu" class="hidden absolute right-0 mt-2 w-64 bg-white border border-air-300 rounded-xl shadow-float p-2 z-50">
@@ -76,7 +83,7 @@
                             </div>
                             @can('kelola-data')
                                 <a href="{{ route('teknis.index') }}" class="flex items-center gap-2 px-2 py-2 rounded-lg text-sm text-deep-800 hover:bg-air-100 {{ $active === 'teknis' ? 'bg-air-100 font-semibold' : '' }}">
-                                    <span class="material-symbols-outlined text-[18px] text-teal-600" aria-hidden="true">monitoring</span>Data Teknis
+                                    <span class="material-symbols-outlined text-[18px] text-teal-600" aria-hidden="true">monitoring</span>Dashboard Sensor
                                 </a>
                                 <a href="{{ route('verifikasi.index') }}" class="flex items-center gap-2 px-2 py-2 rounded-lg text-sm text-deep-800 hover:bg-air-100">
                                     <span class="material-symbols-outlined text-[18px] text-teal-600" aria-hidden="true">verified_user</span>Verifikasi Peringatan
