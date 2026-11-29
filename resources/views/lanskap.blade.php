@@ -56,16 +56,33 @@
         <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[13px] font-semibold px-4 py-3 rounded-xl">{{ session('success') }}</div>
         @endif
 
+        <!-- Pilih desa -->
+        <div class="card px-3 py-2 flex items-center gap-3">
+            <span class="hidden sm:inline-flex items-center gap-1 text-[12px] font-semibold text-deep-500 shrink-0">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">location_on</span>Pilih desa
+            </span>
+            <nav class="no-scrollbar flex-1 min-w-0 overflow-x-auto flex gap-2" aria-label="Pilih desa">
+                @foreach(collect([null])->merge($desaList) as $d)
+                    @php $aktif = ($desa ?? null) === $d; @endphp
+                    <a href="{{ route('lanskap.index', $d ? ['desa' => $d] : []) }}" @if($aktif) aria-current="true" @endif
+                       class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[12.5px] font-semibold transition {{ $aktif ? 'bg-teal-500 border-teal-500 text-white' : 'bg-white border-air-300 text-deep-700 hover:border-teal-500' }}">
+                        @if($d === null)<span class="material-symbols-outlined text-[16px]" aria-hidden="true">select_all</span>Semua desa @else {{ $d }} @endif
+                    </a>
+                @endforeach
+            </nav>
+        </div>
+
         <section class="card p-4 sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="font-bold text-deep-900 text-[15px]">
-                    {{ $pilihan ? 'Data lanskap ' . $pilihan->label : 'Semua data lanskap' }}
+                    {{ $pilihan ? 'Data lanskap ' . $pilihan->label : ($desa ? 'Data lanskap Desa ' . $desa : 'Semua data lanskap') }}
                     <span class="ml-1 whitespace-nowrap px-2 py-0.5 rounded-full bg-air-100 text-deep-700 text-[11.5px] font-semibold">{{ $entries->count() }} data</span>
                 </h2>
                 <form method="GET" action="{{ route('lanskap.index') }}" class="flex items-center gap-2">
+                    @if($desa)<input type="hidden" name="desa" value="{{ $desa }}">@endif
                     <label for="filterNode" class="text-[12px] font-semibold text-deep-600">Node</label>
                     <select id="filterNode" name="node" onchange="this.form.submit()" class="px-3 py-1.5 border border-air-300 rounded-lg text-[12.5px] font-semibold text-deep-700 bg-white focus:outline-none">
-                        <option value="">Semua node</option>
+                        <option value="">{{ $desa ? 'Semua node di ' . $desa : 'Semua node' }}</option>
                         @foreach($nodes as $n)
                             <option value="{{ $n->id }}" @selected($pilihan && $pilihan->id === $n->id)>{{ $n->label }}</option>
                         @endforeach
@@ -75,7 +92,7 @@
 
             @if($entries->isEmpty())
                 <div class="mt-4 rounded-xl border border-dashed border-air-300 p-8 text-center text-[13px] text-deep-500">
-                    {{ $pilihan ? 'Belum ada data lanskap untuk node ini.' : 'Belum ada data lanskap yang tersimpan.' }}
+                    {{ $pilihan ? 'Belum ada data lanskap untuk node ini.' : ($desa ? 'Belum ada data lanskap di Desa ' . $desa . '.' : 'Belum ada data lanskap yang tersimpan.') }}
                     @if($bisaKelola)
                         <a href="{{ route('lanskap.create', $pilihan ? ['node' => $pilihan->id] : []) }}" class="block mt-2 font-semibold text-teal-700 hover:underline">Isi data lanskap sekarang</a>
                     @endif

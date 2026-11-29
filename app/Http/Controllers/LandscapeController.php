@@ -18,14 +18,22 @@ class LandscapeController extends Controller
             return redirect()->route('lanskap.create', ['edit' => $request->integer('edit')]);
         }
 
-        $nodes   = SensorNode::orderBy('node_code')->get();
+        $semuaNode = SensorNode::orderBy('node_code')->get();
+        $desaList  = $semuaNode->pluck('desa')->filter()->unique()->sort()->values();
+
         $nodeId  = $request->filled('node') ? $request->integer('node') : null;
+        $pilihan = $nodeId ? $semuaNode->firstWhere('id', $nodeId) : null;
+        // desa terpilih: dari ?desa=, atau ikut desa node yang dipilih
+        $desa = $request->filled('desa') ? (string) $request->query('desa') : $pilihan?->desa;
+
         $entries = LandscapeAssessment::with(['node', 'user'])
             ->when($nodeId, fn ($q) => $q->where('node_id', $nodeId))
+            ->when(! $nodeId && $desa, fn ($q) => $q->whereHas('node', fn ($n) => $n->where('desa', $desa)))
             ->latest('updated_at')->get();
-        $pilihan = $nodeId ? $nodes->firstWhere('id', $nodeId) : null;
+        // pilihan node di filter hanya node dari desa terpilih
+        $nodes = $desa ? $semuaNode->where('desa', $desa)->values() : $semuaNode;
 
-        return view('lanskap', compact('entries', 'nodes', 'pilihan'));
+        return view('lanskap', compact('entries', 'nodes', 'pilihan', 'desaList', 'desa'));
     }
 
     /** Form isi / edit data lanskap (admin & kader). ?node=ID memilih node, ?edit=ID mengedit data. */
