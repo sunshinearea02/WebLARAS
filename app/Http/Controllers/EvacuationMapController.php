@@ -65,19 +65,6 @@ public function getDaftarPosko(): array
             $ringkasan[isset($ringkasan[$n->status]) ? $n->status : 'LAINNYA']++;
         }
 
-        try {
-            $query = EvacuationCheckin::query();
-
-            // Filter berdasarkan posko jika ada request filter
-            if ($request->has('filter_posko') && $request->filter_posko != 'SEMUA') {
-                $query->where('posko_id', $request->filter_posko);
-            }
-
-            $checkins = $query->latest()->get();
-        } catch (\Exception $e) {
-            $checkins = collect();
-        }
-
         $wilayah = [
             'desa'      => $desa,
             'daftarDesa'=> collect($nodes)->where('status', '!=', 'UNKNOWN')->pluck('desa')->filter()->unique()->sort()->values()->all(),
@@ -95,7 +82,21 @@ public function getDaftarPosko(): array
         $laporanJalan = \App\Models\HazardReport::untukPeta();
         $canVerify    = \Illuminate\Support\Facades\Gate::allows('kelola-data');
 
-        return view('peta-evakuasi', compact('nodes', 'checkins', 'daftarPosko', 'ringkasan', 'wilayah', 'canManage', 'laporanJalan', 'canVerify'));
+        return view('peta-evakuasi', compact('nodes', 'daftarPosko', 'ringkasan', 'wilayah', 'canManage', 'laporanJalan', 'canVerify'));
+    }
+
+    /** Halaman Check-in Warga: rekap warga di tiap posko (publik); form & hapus hanya admin/kader. */
+    public function checkinPage()
+    {
+        $daftarPosko = $this->getDaftarPosko();
+
+        try {
+            $checkins = EvacuationCheckin::latest()->get();
+        } catch (\Exception $e) {
+            $checkins = collect();   // tabel belum ada: halaman tetap tampil
+        }
+
+        return view('checkin', compact('daftarPosko', 'checkins'));
     }
 
     /**

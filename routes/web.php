@@ -36,6 +36,7 @@ Route::get('/lanskap', [LandscapeController::class, 'index'])->name('lanskap.ind
 Route::get('/lanskap/panduan', [LandscapeController::class, 'panduan'])->name('lanskap.panduan');
 Route::get('/peta-evakuasi', [EvacuationMapController::class, 'index'])->name('peta-evakuasi.index');
 Route::get('/peta-evakuasi/checkins', [EvacuationMapController::class, 'getCheckins'])->name('peta-evakuasi.checkins-list');
+Route::get('/check-in', [EvacuationMapController::class, 'checkinPage'])->name('checkin.index');
 // Daftar posko: bisa dilihat warga maupun petugas
 Route::get('/posko', [PoskoController::class, 'index'])
     ->name('posko.index');
@@ -72,6 +73,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 // --- RUTE PROTEKSI (Hanya Admin / Kader yang boleh EDIT) ---
 Route::middleware(['auth', 'role:admin,kader'])->group(function () {
     // Data Lanskap
+    Route::get('/lanskap/isi', [LandscapeController::class, 'create'])->name('lanskap.create');
     Route::post('/lanskap', [LandscapeController::class, 'store'])->name('lanskap.store');
     Route::put('/lanskap/{id}', [LandscapeController::class, 'update'])->name('lanskap.update');
     Route::delete('/lanskap/{id}', [LandscapeController::class, 'destroy'])->name('lanskap.destroy');

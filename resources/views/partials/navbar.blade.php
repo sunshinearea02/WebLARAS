@@ -11,6 +11,7 @@
     $menu = [
         ['home',    'Beranda',         '/',                            'home'],
         ['peta',    'Pemantauan & Evakuasi', route('peta-evakuasi.index'), 'map'],
+        ['checkin', 'Check-in Warga',  route('checkin.index'),         'how_to_reg'],
         ['chatbot', 'Tanya LARAS',     route('chatbot.index'),         'smart_toy'],
         ['edukasi', 'Edukasi',         route('edukasi.index'),         'menu_book'],
         ['kontak',  'Kontak',          route('kontak.index'),          'call'],
@@ -53,11 +54,11 @@
                 </span>
                 <span class="leading-tight">
                     <span class="block text-[16px] font-bold tracking-tight text-white font-heading">LARAS</span>
-                    <span class="hidden {{ $petugas ? 'xl:block' : 'sm:block' }} text-[11px] text-air-300">Peringatan Dini &amp; Evakuasi Longsor</span>
+                    <span class="hidden xl:block text-[11px] text-air-300">Peringatan Dini &amp; Evakuasi Longsor</span>
                 </span>
             </a>
 
-            <nav class="hidden lg:flex items-center {{ $petugas ? 'gap-4 xl:gap-5' : 'gap-7' }} self-stretch" aria-label="Menu utama">
+            <nav class="hidden lg:flex items-center gap-4 xl:gap-6 self-stretch" aria-label="Menu utama">
                 @foreach($menu as [$key, $label, $href])
                     <a href="{{ $href }}" data-nav="{{ $key }}" class="nav-link {{ $active === $key ? 'is-active' : '' }}">{{ $label }}</a>
                 @endforeach

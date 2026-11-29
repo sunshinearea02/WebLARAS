@@ -1000,6 +1000,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
     $layanan = [
         ['/images/icons/peta.png', 'Pemantauan & evakuasi', 'Status lereng & rute ke posko', route('peta-evakuasi.index')],
+        ['/images/icons/checkin.svg', 'Check-in warga', 'Daftar warga di posko', route('checkin.index')],
         ['/images/icons/hazard-ditutup.png', 'Lapor jalan', 'Jalan tertutup / rusak', route('peta-evakuasi.index') . '#lapor-jalan'],
         ['/images/icons/chat.png', 'Tanya LARAS', 'Asisten tanya-jawab', route('chatbot.index')],
         ['/images/icons/edukasi.svg', 'Edukasi', 'Siap hadapi longsor', route('edukasi.index')],
@@ -1068,10 +1069,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <section id="layanan" class="lg:col-span-8 card p-4 sm:p-5 flex flex-col">
                 <h2 class="home-label">Layanan cepat</h2>
-                <div class="mt-3 flex-1 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div class="mt-3 flex-1 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     @foreach($layanan as [$ic, $judul, $ket, $href])
                         @php $luar = str_starts_with($href, 'http') && ! str_starts_with($href, url('/')); @endphp
-                        <a href="{{ $href }}" @if($luar) target="_blank" rel="noopener" @endif class="group rounded-xl border border-air-300 hover:border-teal-500 hover:shadow-lift p-3 flex flex-col gap-2 transition">
+                        <a href="{{ $href }}" @if($luar) target="_blank" rel="noopener" @endif class="group rounded-xl border border-air-300 hover:border-teal-500 hover:shadow-lift p-3 flex flex-col gap-2 transition last:col-span-2 sm:last:col-span-1">
                             <img src="{{ $ic }}" alt="" class="w-11 h-11 rounded-full group-hover:scale-105 transition">
                             <span class="block text-[13.5px] font-semibold text-deep-900 leading-snug">{{ $judul }}</span>
                             <span class="block text-[12px] text-deep-500 leading-snug -mt-1">{{ $ket }}</span>
