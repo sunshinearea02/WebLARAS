@@ -85,6 +85,8 @@ class LiveMonitoringPerDesaTest extends TestCase
                 ->assertSee('Dashboard Sensor')
                 ->assertSee('Data Lanskap')
                 ->assertSee(route('lanskap.index'), false)
+                ->assertDontSee('data-nav="edukasi"', false)    // petugas: Edukasi & Kontak tidak di navbar
+                ->assertDontSee('data-nav="kontak"', false)
                 ->assertDontSee('id="dashboard-page"', false)
                 ->assertDontSee('Wilayah pilot Kec. Pacet');    // pita atas sudah dihapus
 
@@ -150,6 +152,8 @@ class LiveMonitoringPerDesaTest extends TestCase
             ->assertOk()
             ->assertSee('Pemantauan &amp; Evakuasi', false)
             ->assertDontSee('Dashboard Sensor')                 // menu petugas tidak tampil untuk warga
+            ->assertSee('data-nav="edukasi"', false)            // warga tetap punya Edukasi & Kontak
+            ->assertSee('data-nav="kontak"', false)
             ->assertDontSee('Pantauan Lereng')
             ->assertSee("location.hash === '#live'", false);  // /#live lama dialihkan ke peta
     }

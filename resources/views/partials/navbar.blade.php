@@ -16,9 +16,10 @@
         ['kontak',  'Kontak',          route('kontak.index'),          'call'],
     ];
 
-    // Menu khusus admin & kader
+    // Menu khusus admin & kader: Edukasi & Kontak diganti Data Lanskap & Dashboard Sensor
     $petugas = auth()->check() && auth()->user()->can('kelola-data');
     if ($petugas) {
+        $menu = array_values(array_filter($menu, fn ($m) => ! in_array($m[0], ['edukasi', 'kontak'], true)));
         $menu[] = ['lanskap', 'Data Lanskap',     route('lanskap.index'), 'landscape'];
         $menu[] = ['teknis',  'Dashboard Sensor', route('teknis.index'),  'monitoring'];
     }
