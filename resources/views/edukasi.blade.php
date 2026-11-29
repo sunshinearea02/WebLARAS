@@ -164,8 +164,6 @@
                         @foreach($setelah as $li)<li class="flex gap-2.5"><span class="mt-[7px] w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0"></span>{{ $li }}</li>@endforeach
                     </ul>
                 </section>
-
-                <p class="text-[12px] text-deep-500">Rujukan: materi kesiapsiagaan bencana BNPB (Buku Saku Tanggap Tangkas Tangguh Menghadapi Bencana), disesuaikan dengan status dan fitur LARAS.</p>
             </div>
         </div>
     </main>

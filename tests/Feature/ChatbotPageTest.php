@@ -68,6 +68,7 @@ class ChatbotPageTest extends TestCase
         $this->get('/edukasi')
             ->assertOk()
             ->assertSee('Siap Menghadapi Longsor')
+            ->assertDontSee('Rujukan:')
             ->assertSee('id="tanda"', false)
             ->assertSee('id="tas"', false)
             ->assertSee('id="fabCallBtn"', false);
