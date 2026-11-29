@@ -48,6 +48,29 @@ class LandscapePagesTest extends TestCase
         $this->get('/lanskap?node=' . $node->id)->assertOk()->assertSee('Lereng Utara Kemiri');
     }
 
+    public function test_index_can_be_filtered_by_desa(): void
+    {
+        $kader = $this->kader();
+        $kemiri = $this->node();
+        $pacet = SensorNode::create(['node_code' => 'NODE-03', 'node_name' => 'Node 3', 'desa' => 'Pacet', 'status' => 'ACTIVE',
+            'latitude' => -7.67, 'longitude' => 112.52]);
+        LandscapeAssessment::create(['node_id' => $kemiri->id, 'user_id' => $kader->id, 'location_name' => 'Lereng Kemiri', 'sensor_log_id' => 'NODE-01']);
+        LandscapeAssessment::create(['node_id' => $pacet->id, 'user_id' => $kader->id, 'location_name' => 'Tebing Pacet', 'sensor_log_id' => 'NODE-03']);
+
+        $this->actingAs($kader)->get('/lanskap')
+            ->assertOk()
+            ->assertSee('Semua desa')
+            ->assertSee(route('lanskap.index', ['desa' => 'Pacet']), false)   // tombol desa
+            ->assertSee('Lereng Kemiri')
+            ->assertSee('Tebing Pacet');
+
+        $this->actingAs($kader)->get('/lanskap?desa=Pacet')
+            ->assertOk()
+            ->assertSee('Data lanskap Desa Pacet')
+            ->assertSee('Tebing Pacet')
+            ->assertDontSee('Lereng Kemiri');
+    }
+
     public function test_form_page_is_staff_only_and_preselects_node(): void
     {
         $node = $this->node();
