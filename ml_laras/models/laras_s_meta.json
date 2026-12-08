@@ -1,0 +1,60 @@
+{
+  "versi": "LARAS-S 1.0",
+  "model": "baru_random_forest",
+  "keterangan": "200 pohon, 8 fitur",
+  "alasan_pemilihan": "F1 terbaik baru_random_forest = 0.710 +/- 0.059; batas 1-SE = 0.651; lolos: baru_random_forest, baru_gradient_boosting; dipilih yang paling sederhana",
+  "fitur": [
+    "moist_shallow_rel",
+    "moist_deep_rel",
+    "d_shallow_1h",
+    "d_deep_1h",
+    "api",
+    "rain_1h",
+    "rain_3h",
+    "rain_24h"
+  ],
+  "kelas": [
+    "AMAN",
+    "WASPADA",
+    "BAHAYA"
+  ],
+  "langkah_menit": 5,
+  "prediksi_ke_depan_menit": 60,
+  "label": {
+    "sumber": "Collins dkk. 2026, Landslides 23:2601-2616, doi:10.1007/s10346-026-02788-9 (tekanan air pori di atas batuan dasar, piezometer USGS)",
+    "WASPADA": "tekanan air pori positif > 0.3 cm (akurasi alat 3 mm)",
+    "BAHAYA": "tekanan air pori >= 40.0 cm"
+  },
+  "data": {
+    "lokasi": [
+      "BALT1",
+      "BALT2",
+      "BALT3"
+    ],
+    "baris": 43863,
+    "periode": "2022-12-25 s.d. 2023-01-19"
+  },
+  "kepentingan_fitur": {
+    "y_now": {
+      "moist_deep_rel": 0.3535,
+      "moist_shallow_rel": 0.2649,
+      "api": 0.1334,
+      "d_shallow_1h": 0.093,
+      "rain_24h": 0.0668,
+      "d_deep_1h": 0.055,
+      "rain_3h": 0.0273,
+      "rain_1h": 0.0061
+    },
+    "y_60": {
+      "moist_deep_rel": 0.3397,
+      "moist_shallow_rel": 0.2677,
+      "api": 0.1305,
+      "d_shallow_1h": 0.0961,
+      "rain_24h": 0.0641,
+      "d_deep_1h": 0.0601,
+      "rain_3h": 0.0325,
+      "rain_1h": 0.0092
+    }
+  },
+  "sklearn_version": "1.9.0"
+}

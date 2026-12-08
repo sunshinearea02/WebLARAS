@@ -1,0 +1,48 @@
+{
+  "_petunjuk": "Isi bagian 'node' dari hasil kalibrasi_tanah.ino memakai TANAH LOKASI: kering_raw = nilai ADC saat tanah dikering-anginkan (dijemur), jenuh_raw = nilai ADC tanah yang sama setelah direndam air sampai jenuh. Isi per node dan per sensor (dangkal & dalam). Selama masih null, pipeline memakai kolom persen dari firmware dan memberi catatan 'kalibrasi belum diisi'.",
+
+  "node": {
+    "NODE-01": {
+      "dangkal": {"kering_raw": null, "jenuh_raw": null},
+      "dalam":   {"kering_raw": null, "jenuh_raw": null}
+    },
+    "NODE-02": {
+      "dangkal": {"kering_raw": null, "jenuh_raw": null},
+      "dalam":   {"kering_raw": null, "jenuh_raw": null}
+    }
+  },
+
+  "_cadangan_persen": "Dipakai bila kalibrasi raw belum diisi: kebasahan = (persen - kering) / (jenuh - kering) x 100 dari kolom kelembapan_dangkal/_dalam.",
+  "cadangan_persen": {"kering": 0.0, "jenuh": 100.0},
+
+  "hujan": {
+    "_catatan": "mm per tip tipping bucket. rain_tips_total (kumulatif) diutamakan; rainfall_mm dipakai bila tips kosong. 0,4 mm = spesifikasi penjual (100 mL / 70 tip, corong 31,08 cm2). Hitungan penjual sendiri sebenarnya 0,46 mm; kalibrasi ulang dengan menuang air yang diketahui volumenya.",
+    "mm_per_tip": 0.4,
+    "maks_mm_per_5_menit": 30.0
+  },
+
+  "imu": {
+    "_sumber": "Uchimura dkk. 2010 (Landslides, doi 10.1007/s10346-009-0178-z) & 2015 (Soils and Foundations 55(5), doi 10.1016/j.sandf.2015.09.010): kewaspadaan 0,01 deg/jam, peringatan 0,1 deg/jam. Jalankan uji_derau_imu.py (node diam 24 jam) dulu: kalau derau > 0,01 deg/jam, naikkan waspada_deg_per_jam sesuai saran alat itu.",
+    "waspada_deg_per_jam": 0.01,
+    "bahaya_deg_per_jam": 0.1,
+    "jendela_menit": 60,
+    "waspada_tahan_menit": 30,
+    "bahaya_tahan_menit": 10,
+    "referensi_menit": 10,
+    "lsb_per_g": 16384,
+    "sudah_uji_derau": false
+  },
+
+  "status": {
+    "_catatan": "Status boleh naik seketika, tapi baru turun setelah kondisi lebih rendah bertahan sekian menit (mencegah WA bolak-balik). Kebijakan desain, bukan dari literatur.",
+    "turun_setelah_menit": 30
+  },
+
+  "lanskap": {
+    "_catatan": "Skor Data Lanskap (bobot tetap seperti static_risk.py) menaikkan status lewat matriks eskalasi fusion.fuse_status. false = hanya menaikkan bila sensor sudah menunjukkan tanda (WASPADA/BAHAYA); true = lereng rawan langsung WASPADA walau sensor AMAN.",
+    "naikkan_dari_aman": false,
+    "baca_ulang_detik": 300
+  },
+
+  "lewati_awalan_sensor_log_id": ["UJI", "DEMO", "DUMMY"]
+}

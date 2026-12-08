@@ -31,8 +31,15 @@ public function getDaftarPosko(): array
         })
         ->all();
 
-    // Pertahankan posko bawaan dari konfigurasi jika masih diperlukan.
-    $poskoConfig = config('laras.posko', []);
+    // Pertahankan posko bawaan dari konfigurasi jika masih diperlukan (jenis bawaan: evakuasi).
+    $poskoConfig = collect(config('laras.posko', []))->map(fn ($p) => $p + ['jenis' => 'evakuasi'])->all();
+
+    // Jumlah warga yang sudah check-in di tiap posko (untuk pop-up detail posko)
+    try {
+        $warga = EvacuationCheckin::query()->selectRaw('posko_id, COUNT(*) AS n')->groupBy('posko_id')->pluck('n', 'posko_id');
+    } catch (\Throwable $e) {
+        $warga = collect();
+    }
 
     return collect($poskoConfig)
         ->keyBy(function ($p) {
@@ -48,6 +55,11 @@ public function getDaftarPosko(): array
             })
         )
         ->values()
+        ->map(function ($p) use ($warga) {
+            $p['jenis'] = array_key_exists($p['jenis'] ?? '', config('laras.jenis_posko', [])) ? $p['jenis'] : 'evakuasi';
+            $p['warga'] = (int) ($warga[(string) ($p['id'] ?? '')] ?? 0);
+            return $p;
+        })
         ->all();
 }
 
