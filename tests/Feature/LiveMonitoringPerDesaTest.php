@@ -152,8 +152,9 @@ class LiveMonitoringPerDesaTest extends TestCase
             ->assertOk()
             ->assertSee('Pemantauan &amp; Evakuasi', false)
             ->assertDontSee('Dashboard Sensor')                 // menu petugas tidak tampil untuk warga
-            ->assertSee('data-nav="edukasi"', false)            // warga tetap punya Edukasi & Kontak
-            ->assertSee('data-nav="kontak"', false)
+            ->assertSee('data-nav="edukasi"', false)            // warga tetap punya Edukasi
+            ->assertDontSee('data-nav="kontak"', false)         // Kontak & Tanya LARAS dihapus dari navbar
+            ->assertDontSee('data-nav="chatbot"', false)
             ->assertDontSee('Pantauan Lereng')
             ->assertSee("location.hash === '#live'", false);  // /#live lama dialihkan ke peta
     }

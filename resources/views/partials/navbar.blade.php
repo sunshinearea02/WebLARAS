@@ -12,15 +12,13 @@
         ['home',    'Beranda',         '/',                            'home'],
         ['peta',    'Pemantauan & Evakuasi', route('peta-evakuasi.index'), 'map'],
         ['checkin', 'Check-in Warga',  route('checkin.index'),         'how_to_reg'],
-        ['chatbot', 'Tanya LARAS',     route('chatbot.index'),         'smart_toy'],
         ['edukasi', 'Edukasi',         route('edukasi.index'),         'menu_book'],
-        ['kontak',  'Kontak',          route('kontak.index'),          'call'],
     ];
 
-    // Menu khusus admin & kader: Edukasi & Kontak diganti Data Lanskap & Dashboard Sensor
+    // Menu khusus admin & kader: Edukasi diganti Data Lanskap & Dashboard Sensor
     $petugas = auth()->check() && auth()->user()->can('kelola-data');
     if ($petugas) {
-        $menu = array_values(array_filter($menu, fn ($m) => ! in_array($m[0], ['edukasi', 'kontak'], true)));
+        $menu = array_values(array_filter($menu, fn ($m) => $m[0] !== 'edukasi'));
         $menu[] = ['lanskap', 'Data Lanskap',     route('lanskap.index'), 'landscape'];
         $menu[] = ['teknis',  'Dashboard Sensor', route('teknis.index'),  'monitoring'];
     }
