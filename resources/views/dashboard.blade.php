@@ -1091,10 +1091,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
                 </div>
                 <ul class="mt-2 divide-y divide-air-200 flex-1">
                     @forelse($posko->take(5) as $p)
+                        @php $jp = config('laras.jenis_posko.' . ($p['jenis'] ?? 'evakuasi')) ?? config('laras.jenis_posko.evakuasi'); @endphp
                         <li class="py-2 flex items-center gap-2.5">
-                            <span class="material-symbols-outlined text-[18px] text-teal-600" aria-hidden="true">home_pin</span>
+                            <img src="{{ $jp['ikon'] }}" alt="" class="w-7 h-7 rounded-full shrink-0">
                             <span class="min-w-0">
-                                <span class="block text-[13px] font-semibold text-deep-900 truncate">{{ $p['nama'] ?? 'Posko' }}</span>
+                                <span class="block text-[13px] font-semibold text-deep-900 truncate">{{ $p['nama'] ?? 'Posko' }} <span class="ml-1 px-1.5 py-px rounded text-[10px] font-semibold text-white align-middle" style="background: {{ $jp['warna'] }}">{{ $jp['label'] }}</span></span>
                                 @if(!empty($p['lokasi']) && $p['lokasi'] !== '-')<span class="block text-[11.5px] text-deep-500 truncate">{{ $p['lokasi'] }}</span>@endif
                             </span>
                         </li>

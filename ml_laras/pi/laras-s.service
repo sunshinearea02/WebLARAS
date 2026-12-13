@@ -1,0 +1,16 @@
+[Unit]
+Description=LARAS-S pipeline AI (pengganti laras-ai)
+After=network-online.target laras-bridge.service
+Wants=network-online.target
+
+[Service]
+User=larasmiot
+WorkingDirectory=/home/larasmiot/ml_laras
+# file .env berisi LARAS_DB_URL=postgresql://... (boleh pakai .env milik bridge)
+EnvironmentFile=/home/larasmiot/ml_laras/pi/.env
+ExecStart=/home/larasmiot/ml_laras/.venv/bin/python pi/laras_s_pipeline.py --mode db --diam
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -30,6 +30,17 @@ return [
     ],
 
     // Posko evakuasi di sisi barat-utara lereng (bekas titik NODE-09 & NODE-10).
+    /*
+    | Jenis posko: label, fungsi, ikon, dan warna label. Layanan medis/P3K ada di setiap posko,
+    | jadi tidak ada jenis posko medis terpisah. Semua posko menjadi tujuan rute evakuasi.
+    */
+    'jenis_posko' => [
+        'utama'    => ['label' => 'Posko Utama',    'ikon' => '/images/icons/posko-utama.svg', 'warna' => '#1d2a62',
+                       'fungsi' => 'Pusat koordinasi petugas dan kader: mengatur bantuan, logistik, dan data pengungsi. Warga juga bisa mengungsi di sini.'],
+        'evakuasi' => ['label' => 'Posko Evakuasi', 'ikon' => '/images/icons/posko.png',       'warna' => '#c2410c',
+                       'fungsi' => 'Tempat warga berkumpul dan mengungsi saat bahaya.'],
+    ],
+
     'posko' => [
         [
             'id'        => 'Posko Utara Barat Kemiri',

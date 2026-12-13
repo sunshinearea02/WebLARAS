@@ -14,6 +14,15 @@
 </head>
 @php
     $bisaKelola = auth()->check() && auth()->user()->can('kelola-data');
+    // id posko -> nama & jenis (posko dari database tersimpan sebagai angka di data check-in)
+    $jenisPosko = config('laras.jenis_posko');
+    $infoPosko = collect($daftarPosko)->mapWithKeys(function ($p) use ($jenisPosko) {
+        $j = $jenisPosko[$p['jenis'] ?? 'evakuasi'] ?? $jenisPosko['evakuasi'];
+        return [(string) $p['id'] => ['nama' => $p['nama'], 'label' => $j['label'], 'warna' => $j['warna']]];
+    });
+    $poskoCell = function ($id) use ($infoPosko) {
+        return $infoPosko[(string) $id] ?? ['nama' => (string) $id, 'label' => null, 'warna' => null];
+    };
     $jumlah = [
         'Total'           => $checkins->count(),
         'Sehat'           => $checkins->where('kondisi', 'Sehat')->count(),
@@ -57,7 +66,7 @@
                         <label for="selectPosko" class="block text-[11.5px] font-semibold text-deep-600 mb-1">Posko evakuasi</label>
                         <select id="selectPosko" required class="w-full px-3 py-2 border border-air-300 rounded-lg text-[13px] text-deep-800 bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none">
                             @foreach($daftarPosko as $p)
-                                <option value="{{ $p['id'] }}" data-lokasi="{{ $p['lokasi'] }}">{{ $p['nama'] }}</option>
+                                <option value="{{ $p['id'] }}" data-lokasi="{{ $p['lokasi'] }}">{{ $p['nama'] }} · {{ $infoPosko[(string) $p['id']]['label'] }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -114,7 +123,7 @@
                         <select id="filterPosko" class="px-3 py-1.5 border border-air-300 rounded-lg text-[12.5px] font-semibold text-deep-700 bg-white focus:outline-none">
                             <option value="SEMUA">Semua posko</option>
                             @foreach($daftarPosko as $p)
-                                <option value="{{ $p['id'] }}">{{ $p['nama'] }}</option>
+                                <option value="{{ $p['id'] }}">{{ $p['nama'] }} ({{ $infoPosko[(string) $p['id']]['label'] }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -139,7 +148,8 @@
                             <tr class="border-b border-air-200 hover:bg-air-50">
                                 <td class="px-2 py-2.5 font-mono text-center align-top">{{ $i + 1 }}</td>
                                 <td class="px-3 py-2.5 font-semibold text-deep-900 align-top">{{ $w->nama_lengkap }}</td>
-                                <td class="px-3 py-2.5 align-top min-w-[170px]"><span class="font-semibold text-teal-700 block">{{ $w->posko_id }}</span><span class="text-[11px] text-deep-400 leading-tight line-clamp-2" title="{{ $w->lokasi_posko }}">{{ $w->lokasi_posko }}</span></td>
+                                @php $pc = $poskoCell($w->posko_id); @endphp
+                                <td class="px-3 py-2.5 align-top min-w-[170px]"><span class="font-semibold text-teal-700 block">{{ $pc['nama'] }}</span>@if($pc['label'])<span class="inline-block mt-0.5 px-1.5 py-px rounded text-[10px] font-semibold text-white" style="background: {{ $pc['warna'] }}">{{ $pc['label'] }}</span>@endif<span class="text-[11px] text-deep-400 leading-tight line-clamp-2" title="{{ $w->lokasi_posko }}">{{ $w->lokasi_posko }}</span></td>
                                 <td class="px-3 py-2.5 align-top leading-relaxed min-w-[120px]">{{ $w->asal }}</td>
                                 <td class="px-2 py-2.5 font-mono whitespace-nowrap align-top">{{ $w->usia }} th</td>
                                 <td class="px-3 py-2.5 whitespace-nowrap align-top"><span class="inline-block border px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $badge($w->kondisi) }}">{{ $w->kondisi }}</span></td>
@@ -178,6 +188,8 @@
     const URL_HAPUS = @json(url('/peta-evakuasi/checkin'));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     let data = @json($checkins->values());
+    const INFO_POSKO = @json($infoPosko);
+    const poskoInfo = id => INFO_POSKO[String(id)] || { nama: String(id ?? '-'), label: null, warna: null };
 
     async function handleJson(res) {
         const body = await res.json().catch(() => ({}));
@@ -239,7 +251,9 @@
         tb.innerHTML = rows.map((w, i) => '<tr class="border-b border-air-200 hover:bg-air-50">'
             + '<td class="px-2 py-2.5 font-mono text-center align-top">' + (i + 1) + '</td>'
             + '<td class="px-3 py-2.5 font-semibold text-deep-900 align-top">' + esc(w.nama_lengkap) + '</td>'
-            + '<td class="px-3 py-2.5 align-top min-w-[170px]"><span class="font-semibold text-teal-700 block">' + esc(w.posko_id) + '</span><span class="text-[11px] text-deep-400 leading-tight line-clamp-2" title="' + esc(w.lokasi_posko) + '">' + esc(w.lokasi_posko) + '</span></td>'
+            + '<td class="px-3 py-2.5 align-top min-w-[170px]"><span class="font-semibold text-teal-700 block">' + esc(poskoInfo(w.posko_id).nama) + '</span>'
+            + (poskoInfo(w.posko_id).label ? '<span class="inline-block mt-0.5 px-1.5 py-px rounded text-[10px] font-semibold text-white" style="background:' + poskoInfo(w.posko_id).warna + '">' + esc(poskoInfo(w.posko_id).label) + '</span>' : '')
+            + '<span class="text-[11px] text-deep-400 leading-tight line-clamp-2" title="' + esc(w.lokasi_posko) + '">' + esc(w.lokasi_posko) + '</span></td>'
             + '<td class="px-3 py-2.5 align-top leading-relaxed min-w-[120px]">' + esc(w.asal) + '</td>'
             + '<td class="px-2 py-2.5 font-mono whitespace-nowrap align-top">' + esc(w.usia) + ' th</td>'
             + '<td class="px-3 py-2.5 whitespace-nowrap align-top"><span class="inline-block border px-2 py-0.5 rounded-full text-[11px] font-semibold ' + (BADGE[w.kondisi] || 'bg-air-100 text-deep-700 border-air-300') + '">' + esc(w.kondisi) + '</span></td>'
@@ -251,6 +265,12 @@
         return fetch(URL_LIST, { headers: { 'Accept': 'application/json' } }).then(handleJson).then(d => { data = Array.isArray(d) ? d : []; render(); }).catch(() => {});
     }
     document.getElementById('filterPosko').addEventListener('change', render);
+    // dibuka dari pop-up posko di peta: /check-in?posko=ID langsung tersaring
+    (function () {
+        const awal = new URLSearchParams(location.search).get('posko');
+        const sel = document.getElementById('filterPosko');
+        if (awal && [...sel.options].some(o => o.value === awal)) { sel.value = awal; render(); }
+    })();
     document.getElementById('cariNama').addEventListener('input', render);
     setInterval(muat, 30000);   // rekap ikut diperbarui otomatis
 

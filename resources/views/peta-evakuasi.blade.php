@@ -1180,8 +1180,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
                                 class="w-full px-3 py-2 border rounded-lg text-sm">
                             <option value="utama">Posko Utama</option>
                             <option value="evakuasi">Posko Evakuasi</option>
-                            <option value="medis">Posko Medis</option>
                         </select>
+                        <ul class="mt-2 space-y-1 text-[11.5px] text-deep-600">
+                            @foreach(config('laras.jenis_posko') as $jp)
+                                <li class="flex items-start gap-1.5"><img src="{{ $jp['ikon'] }}" alt="" class="w-4 h-4 rounded-full mt-px shrink-0"><span><b class="text-deep-800">{{ $jp['label'] }}:</b> {{ $jp['fungsi'] }}</span></li>
+                            @endforeach
+                        </ul>
                     </div>
 
                     <div class="md:col-span-2">
@@ -1358,6 +1362,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
         }
 
         const POSKO = @json($daftarPosko);
+        const JENIS_POSKO = @json(config('laras.jenis_posko'));
+        const URL_CHECKIN = @json(route('checkin.index'));
+        const jenisPosko = p => JENIS_POSKO[p.jenis] || JENIS_POSKO.evakuasi;
         const WILAYAH = @json($wilayah);
         const map = L.map('map').setView(WILAYAH.center, WILAYAH.zoom);
 
@@ -1469,9 +1476,9 @@ map.on('click', function (event) {
         }
 
         // Posko evakuasi: gambar tenda bulat (file gambar, bukan emoji)
-        function poskoIcon() {
+        function poskoIcon(p) {
             return L.icon({
-                iconUrl: '/images/icons/posko.png',
+                iconUrl: p ? jenisPosko(p).ikon : '/images/icons/posko.png',
                 iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -20],
                 className: 'posko-marker',
             });
@@ -1677,16 +1684,36 @@ map.on('click', function (event) {
         }
 
         // Plot posko evakuasi
+        function poskoPopup(p) {
+            const j = jenisPosko(p);
+            const isi = (label, nilai) => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:3px 0;border-bottom:1px solid #eef2f7"><span style="color:#64748b">${label}</span><b style="color:#1d2a62;text-align:right">${nilai}</b></div>`;
+            const btn = 'display:flex;align-items:center;justify-content:center;flex:1;font-size:11.5px;font-weight:700;padding:7px 8px;border-radius:8px;text-decoration:none';
+            return `
+                <div style="font-family:Inter,sans-serif;width:250px;color:#133332">
+                    <div style="display:flex;align-items:center;gap:8px">
+                        <img src="${j.ikon}" alt="" style="width:30px;height:30px;border-radius:9999px;flex-shrink:0">
+                        <div style="min-width:0">
+                            <p style="font-weight:700;font-size:13.5px;margin:0;line-height:1.25">${esc(p.nama)}</p>
+                            <span style="display:inline-block;margin-top:2px;font-size:10.5px;font-weight:700;color:#fff;background:${j.warna};padding:2px 8px;border-radius:999px">${esc(j.label)}</span>
+                        </div>
+                    </div>
+                    <p style="font-size:11.5px;color:#334155;margin:8px 0 0;line-height:1.5">${esc(j.fungsi)}</p>
+                    <div style="margin-top:8px">
+                        ${p.lokasi && p.lokasi !== '-' ? isi('Lokasi', esc(p.lokasi)) : ''}
+                        ${p.kapasitas ? isi('Kapasitas', esc(p.kapasitas) + ' orang') : ''}
+                        ${isi('Warga terdata', esc(p.warga || 0) + ' orang')}
+                    </div>
+                    ${p.keterangan ? `<p style="font-size:11.5px;color:#475569;margin:7px 0 0;line-height:1.5"><b>Keterangan:</b> ${esc(p.keterangan)}</p>` : ''}
+                    <div style="display:flex;gap:6px;margin-top:9px">
+                        <a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener" style="${btn};background:#437118;color:#fff">Petunjuk arah</a>
+                        <a href="${URL_CHECKIN}?posko=${encodeURIComponent(p.id)}" style="${btn};background:#eaf1f7;color:#1d2a62;border:1px solid #bcd2e5">Daftar warga</a>
+                    </div>
+                </div>`;
+        }
         POSKO.forEach(p => {
-            L.marker([p.lat, p.lng], { icon: poskoIcon() })
+            L.marker([p.lat, p.lng], { icon: poskoIcon(p) })
                 .addTo(map)
-                .bindPopup(`
-                <div style="font-family: Inter, sans-serif; min-width: 170px;">
-                    <p style="font-weight:700; font-size:13px; margin:0 0 2px;">${esc(p.nama)}</p>
-                    <p style="font-size:11px; color:#64748b; margin:0;">${esc(p.lokasi)}</p>
-                    ${p.kapasitas ? `<p style="font-size:11px; color:#334155; margin:6px 0 0;">Kapasitas: <b>${p.kapasitas} orang</b></p>` : ''}
-                    <a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:#2563eb">Petunjuk arah</a>
-                </div>`);
+                .bindPopup(poskoPopup(p), { maxWidth: 270 });
         });
 
         // Stasiun utama (Raspberry Pi gateway): penanda ungu, berbeda dari node & posko
@@ -1893,7 +1920,9 @@ map.on('click', function (event) {
 
             <p class="legenda-grup">Evakuasi</p>
             <div class="legenda-item"><div class="simbol"><img src="/images/icons/posko.png" alt="" style="border-radius:9999px"></div>
-                <div><b>Posko evakuasi</b><span>Tempat mengungsi. Ketuk ikon untuk melihat kapasitas dan petunjuk arah.</span></div></div>
+                <div><b>Posko evakuasi</b><span>Tempat warga berkumpul dan mengungsi. Ketuk ikon untuk detail posko.</span></div></div>
+            <div class="legenda-item"><div class="simbol"><img src="/images/icons/posko-utama.svg" alt="" style="border-radius:9999px"></div>
+                <div><b>Posko utama</b><span>Pusat koordinasi petugas, logistik, dan data pengungsi.</span></div></div>
             <div class="legenda-item"><div class="simbol"><svg class="legenda-pin" viewBox="0 0 34 44"><path d="M17 1C8.7 1 2 7.6 2 15.8 2 27 17 43 17 43s15-16 15-27.2C32 7.6 25.3 1 17 1z" fill="#db2777" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="15.5" r="5.5" fill="#fff"/></svg></div>
                 <div><b>Posisi Anda</b><span>Lokasi Anda saat ini, titik awal rute evakuasi.</span></div></div>
             <div class="legenda-item"><div class="simbol"><span class="garis"></span></div>

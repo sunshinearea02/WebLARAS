@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+pi/.env
+pi/data/imu_referensi_*.json
+pi/data/uji/
+pi/data/hasil_pipeline.csv

@@ -26,7 +26,7 @@ class PoskoController extends Controller
             'alamat' => 'nullable|string|max:255',
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
-            'jenis' => 'required|in:evakuasi,utama,medis',
+            'jenis' => 'required|in:evakuasi,utama',
             'keterangan' => 'nullable|string|max:1000',
         ]);
 
