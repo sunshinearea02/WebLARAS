@@ -34,8 +34,7 @@
         <div class="mb-4">
             <h1 class="text-[1.35rem] font-bold text-deep-900">Tanya LARAS</h1>
             <p class="text-[13.5px] text-deep-600 mt-0.5 max-w-2xl">
-                Tanyakan kondisi lereng, cuaca, posko evakuasi, atau persiapan menghadapi longsor.
-                Jawaban disusun dari data sensor dan cuaca BMKG terkini.
+                Tanya kondisi lereng, cuaca, posko, atau persiapan longsor. Jawaban dari data sensor dan BMKG.
             </p>
         </div>
 
@@ -104,7 +103,7 @@
                 </div>
 
                 <p class="text-[11.5px] text-deep-500 leading-relaxed px-1">
-                    LARAS adalah alat bantu. Keputusan mengungsi tetap mengikuti arahan kader desa dan BPBD.
+                    Keputusan mengungsi tetap ikuti arahan kader dan BPBD.
                 </p>
             </aside>
         </div>

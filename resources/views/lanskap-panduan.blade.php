@@ -24,8 +24,7 @@
             </a>
             <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-4">Panduan Pengisian Data Lanskap</h2>
             <p class="text-slate-500 mt-2 text-sm max-w-2xl leading-relaxed">
-                Panduan ini menjelaskan cara menilai setiap kolom di form Data Lanskap langsung di lapangan:
-                apa yang diamati, cara mengukurnya, ciri setiap pilihan, dan sumber rujukannya.
+                Cara menilai tiap kolom Data Lanskap di lapangan, lengkap dengan sumbernya.
             </p>
         </div>
 
@@ -34,7 +33,7 @@
             <span class="material-symbols-outlined text-teal-600 text-[28px] shrink-0">radar</span>
             <div class="text-sm text-slate-700 leading-relaxed">
                 <p class="font-bold text-slate-900">Semua kolom dinilai dalam radius 50 meter dari setiap node.</p>
-                <p class="mt-1">Vegetasi, kemiringan, drainase, retakan, jenis tanah, riwayat longsor, pemotongan lereng, dan perkuatan diamati di area lingkaran berjari-jari 50 m dengan node sebagai titik tengahnya. Satu survei diisi untuk satu node.</p>
+                <p class="mt-1">Semua kolom diamati dalam lingkaran 50 m dengan node di tengah. Satu survei untuk satu node.</p>
             </div>
         </div>
 
@@ -57,20 +56,20 @@
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Kapan survei dilakukan</h4>
                     <ul class="list-disc pl-5 space-y-1">
                         <li>Saat node pertama kali dipasang.</li>
-                        <li>Setiap 2–3 bulan bersamaan dengan perawatan node, terutama di awal dan akhir musim hujan.</li>
-                        <li>Setelah hujan lebat, gempa, atau ada galian dan pembukaan lahan baru di sekitar node.</li>
+                        <li>Tiap 2–3 bulan saat perawatan node, terutama awal dan akhir musim hujan.</li>
+                        <li>Setelah hujan lebat, gempa, atau ada galian/pembukaan lahan baru.</li>
                     </ul>
                     <p class="mt-2">Bila kondisi berubah, ubah data node tersebut dengan tombol <strong>Edit</strong> supaya sistem memakai kondisi terbaru.</p>
                 </div>
                 <div>
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Area yang diamati</h4>
-                    <p>Lingkaran berjari-jari <strong>50 m</strong> dengan node sebagai titik tengahnya. Perhatikan terutama bagian <strong>atas lereng</strong>, karena retakan dan aliran air dari atas paling memengaruhi titik node.</p>
-                    <p class="mt-2">Untuk memperkirakan 50 m di lapangan, bentangkan meteran atau hitung ±65 langkah orang dewasa dari node.</p>
+                    <p>Lingkaran berjari-jari <strong>50 m</strong> dengan node sebagai titik tengahnya. Utamakan bagian <strong>atas lereng</strong>: retakan dan aliran air dari atas paling berpengaruh.</p>
+                    <p class="mt-2">50 m ≈ meteran atau ±65 langkah orang dewasa dari node.</p>
                 </div>
                 <div class="md:col-span-2 bg-cream-50 border border-cream-200 rounded-xl p-4">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-cream-800 mb-2">Perawatan node</h4>
                     <ul class="list-disc pl-5 space-y-1 text-slate-700">
-                        <li>Lakukan perawatan setiap node <strong>2–3 bulan sekali</strong>: bersihkan panel surya dan corong rain gauge, pastikan probe dan kabel tidak lepas, dan pastikan alat masih tegak di posisinya.</li>
+                        <li>Lakukan perawatan setiap node <strong>2–3 bulan sekali</strong>: bersihkan panel surya dan corong hujan, cek probe dan kabel, pastikan alat tegak.</li>
                         <li>Bila ada <strong>pemberitahuan node tidak mengirim data</strong>, segera cek node tersebut di lapangan.</li>
                     </ul>
                 </div>
@@ -165,7 +164,7 @@
         <section id="catatan" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3">
             <div>
                 <h3 class="text-lg font-bold text-slate-900">Catatan Kondisi Lapangan</h3>
-                <p class="text-sm text-slate-600 mt-1">Tulis hal berikut di kolom Catatan, lalu simpan fotonya. Catatan ini membantu petugas BPBD membaca perubahan lereng dari waktu ke waktu.</p>
+                <p class="text-sm text-slate-600 mt-1">Tulis di kolom Catatan dan simpan fotonya, agar BPBD bisa melihat perubahan lereng.</p>
             </div>
             <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-slate-600">
                 @foreach($notesChecklist as $item)
@@ -173,8 +172,8 @@
                 @endforeach
             </ul>
             <p class="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3">
-                Retakan baru atau melebar, rembesan atau mata air baru, serta pohon atau tiang yang mulai miring adalah tanda tanah bergerak.
-                Segera laporkan ke BPBD tanpa menunggu survei berikutnya.
+                Retakan baru atau melebar, rembesan baru, atau pohon/tiang miring = tanda tanah bergerak.
+                Segera lapor BPBD, jangan tunggu survei berikutnya.
             </p>
         </section>
 

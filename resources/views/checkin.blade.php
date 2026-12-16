@@ -43,7 +43,7 @@
     <main class="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6 space-y-5">
         <div>
             <h1 class="text-[1.5rem] sm:text-[1.7rem] font-bold text-deep-900">Check-in Warga di Posko</h1>
-            <p class="text-[13.5px] text-deep-600 mt-1 max-w-3xl">Daftar warga yang sudah tiba dan melapor di posko evakuasi, supaya keluarga dan tim SAR tahu siapa saja yang sudah aman. Pendataan dilakukan oleh kader dan admin di posko.</p>
+            <p class="text-[13.5px] text-deep-600 mt-1 max-w-3xl">Daftar warga yang sudah aman di posko, dicatat oleh kader dan admin.</p>
         </div>
 
         <!-- Ringkasan -->
@@ -103,8 +103,8 @@
             <!-- Info untuk warga -->
             <section class="card p-5 text-[13px] text-deep-700 space-y-2.5">
                 <h2 class="font-bold text-deep-900 text-[15px] flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Cara check-in</h2>
-                <p>Saat tiba di posko evakuasi, laporkan diri dan anggota keluarga Anda kepada <b>kader atau petugas posko</b>. Mereka yang akan mencatat di daftar ini.</p>
-                <p>Mencari anggota keluarga? Cari namanya di daftar di samping, atau tanyakan langsung ke petugas posko.</p>
+                <p>Tiba di posko? Lapor ke <b>kader atau petugas posko</b> untuk dicatat.</p>
+                <p>Mencari keluarga? Cari namanya di daftar, atau tanya petugas posko.</p>
                 <a href="{{ route('peta-evakuasi.index') }}" class="inline-flex items-center gap-1 text-[12.5px] font-semibold text-teal-700 hover:underline">Lihat posko &amp; rute evakuasi <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
             </section>
             @endif

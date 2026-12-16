@@ -38,7 +38,7 @@
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h1 class="text-[1.5rem] sm:text-[1.7rem] font-bold text-deep-900">Data Lanskap &amp; Kondisi Lapangan</h1>
-                <p class="text-[13.5px] text-deep-600 mt-1 max-w-2xl">Kondisi lereng dalam radius 50 m dari setiap node sensor. Data ini melengkapi telemetri sensor untuk konteks penilaian risiko.</p>
+                <p class="text-[13.5px] text-deep-600 mt-1 max-w-2xl">Kondisi lereng dalam radius 50 m dari tiap node, pelengkap data sensor.</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('lanskap.panduan') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-air-200 border border-air-300 text-deep-800 text-[12.5px] font-semibold hover:bg-air-300 transition">

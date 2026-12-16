@@ -25,11 +25,11 @@
         ['setelah', 'healing',        'Setelah kejadian',         'Tetap waspada'],
     ];
     $tanda = [
-        'Muncul retakan baru di tanah atau tembok, terutama yang sejajar lereng.',
-        'Air rembesan atau mata air baru di lereng, atau air sumur tiba-tiba keruh.',
+        'Retakan baru di tanah atau tembok, terutama sejajar lereng.',
+        'Rembesan atau mata air baru di lereng, atau air sumur tiba-tiba keruh.',
         'Pohon, tiang listrik, atau pagar mulai miring ke satu arah.',
-        'Suara gemuruh dari arah lereng saat atau setelah hujan deras berkepanjangan.',
-        'Pintu atau jendela rumah di lereng tiba-tiba sulit dibuka atau ditutup.',
+        'Suara gemuruh dari lereng saat atau setelah hujan deras.',
+        'Pintu atau jendela tiba-tiba sulit dibuka atau ditutup.',
     ];
     $status = [
         ['Aman', 'verified_user', 'bg-emerald-50 border-emerald-200', 'text-emerald-700', 'Lereng stabil.', [
@@ -50,8 +50,8 @@
     $sebelum = [
         'Kenali rute evakuasi dan posko terdekat lewat Peta Evakuasi LARAS.',
         'Sepakati titik kumpul keluarga bila anggota keluarga terpisah.',
-        'Simpan nomor darurat: 117, Pusdalops BPBD Jatim (WhatsApp), BPBD Kabupaten Mojokerto, dan kader desa. Daftarnya ada di halaman Kontak & Alamat.',
-        'Pastikan nomor WhatsApp keluarga terdaftar pada kader agar menerima peringatan.',
+        'Simpan nomor darurat: 117, Pusdalops BPBD Jatim (WhatsApp), BPBD Kab. Mojokerto, dan kader desa.',
+        'Daftarkan nomor WhatsApp keluarga ke kader agar dapat peringatan.',
         'Pantau status LARAS dan prakiraan cuaca BMKG saat musim hujan.',
     ];
     $tas = [
@@ -65,17 +65,17 @@
         ['campaign', 'Peluit', 'Untuk memberi tanda bila butuh pertolongan'],
     ];
     $saat = [
-        'Saat status BAHAYA, segera menuju posko lewat rute yang sudah ditentukan. Jangan mengambil jalan pintas.',
+        'Status BAHAYA: segera ke posko lewat rute evakuasi. Jangan ambil jalan pintas.',
         'Menjauh dari lereng, tebing, dan aliran sungai di bawah lereng.',
         'Dahulukan lansia, anak-anak, dan penyandang disabilitas.',
         'Jangan kembali ke rumah untuk mengambil barang.',
-        'Bila jalan tertutup, cari jalan lain dan laporkan lewat Peta Evakuasi.',
+        'Jalan tertutup? Cari jalan lain dan laporkan di Peta Evakuasi.',
     ];
     $setelah = [
-        'Lakukan check-in di posko agar tim SAR tahu siapa saja yang sudah aman.',
+        'Check-in di posko agar tim SAR tahu Anda aman.',
         'Waspadai longsor susulan, terutama bila hujan masih turun.',
-        'Jangan kembali ke lokasi terdampak sebelum ada pernyataan aman dari BPBD atau kader.',
-        'Laporkan warga yang belum ditemukan atau terluka kepada petugas posko.',
+        'Jangan kembali sebelum BPBD atau kader menyatakan aman.',
+        'Laporkan warga yang hilang atau terluka ke petugas posko.',
     ];
 @endphp
 <body class="bg-cream-50 text-deep-900 min-h-screen flex flex-col">
@@ -85,7 +85,7 @@
     <main class="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6 md:py-8">
         <div class="mb-6">
             <h1 class="text-[1.5rem] sm:text-[1.75rem] font-bold text-deep-900">Siap Menghadapi Longsor</h1>
-            <p class="text-[14px] text-deep-600 mt-1 max-w-2xl">Kenali tanda, siapkan diri, selamatkan keluarga. Panduan umum ini bisa berbeda di tiap wilayah, selalu ikuti arahan BPBD dan kader setempat.</p>
+            <p class="text-[14px] text-deep-600 mt-1 max-w-2xl">Kenali tanda, siapkan diri, selamatkan keluarga. Selalu ikuti arahan BPBD dan kader.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -110,7 +110,7 @@
                     <ul class="mt-3 space-y-2 text-[13.5px] text-deep-700 leading-relaxed">
                         @foreach($tanda as $li)<li class="flex gap-2.5"><span class="mt-[7px] w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>{{ $li }}</li>@endforeach
                     </ul>
-                    <p class="mt-3 text-[12.5px] text-deep-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Melihat tanda-tanda ini? Segera beri tahu kader desa, meskipun status LARAS masih Aman.</p>
+                    <p class="mt-3 text-[12.5px] text-deep-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Lihat tanda ini? Segera lapor kader, walau status LARAS masih Aman.</p>
                 </section>
 
                 <section id="status" class="card p-4 sm:p-5">

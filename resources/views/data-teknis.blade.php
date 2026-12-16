@@ -1200,13 +1200,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         @foreach([
                             ['Riwayat kelembapan dangkal', 'prevMoist', 'nextMoist', 'moistSlideInfo', 'moistureChart',
-                             'Persentase kebasahan tanah lapisan atas (±25 cm). Garis naik berarti tanah makin basah, biasanya setelah hujan. Di atas 55% tanah tergolong basah, di atas 75% hampir jenuh air. Tombol ← → menampilkan data sebelumnya.'],
+                             'Kebasahan tanah atas (±25 cm). Di atas 55% basah, di atas 75% hampir jenuh. ← → untuk data sebelumnya.'],
                             ['Riwayat kelembapan dalam', 'prevMoistDeep', 'nextMoistDeep', 'moistDeepSlideInfo', 'moistureDeepChart',
-                             'Persentase kebasahan tanah lapisan dalam (±75 cm). Lapisan ini berubah lebih lambat. Kalau ikut naik setelah lapisan atas basah, air sudah meresap jauh dan beban lereng bertambah, ini yang perlu diwaspadai.'],
+                             'Kebasahan tanah dalam (±75 cm), berubah lebih lambat. Ikut naik = air sudah meresap jauh, waspadai.'],
                             ['Riwayat akselerometer', 'prevAccel', 'nextAccel', 'accelSlideInfo', 'accelChart',
-                             'Nilai mentah sensor gerak di tiang untuk sumbu X, Y, dan Z. Saat tiang diam, ketiga garis datar (Z tinggi karena membaca gaya gravitasi). Lonjakan atau perubahan tiba-tiba berarti tiang terguncang atau bergeser.'],
+                             'Sensor gerak sumbu X, Y, Z. Diam = garis datar (Z tinggi karena gravitasi). Lonjakan = tiang terguncang atau bergeser.'],
                             ['Riwayat status lereng', 'prevSlide', 'nextSlide', 'slideInfo', 'statusChart',
-                             'Status hasil analisis tiap data: AMAN, WASPADA, atau BAHAYA. Garis naik berarti kondisi memburuk, turun berarti membaik. Warna titik mengikuti statusnya.'],
+                             'Status tiap data. Naik = memburuk, turun = membaik.'],
                         ] as [$judul, $prev, $next, $info, $canvas, $bantuan])
                         <section class="lv-card p-3.5">
                             <div class="flex justify-between items-center gap-2 mb-2">
@@ -1258,7 +1258,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-100 border border-amber-200"></span>Zona Waspada</span>
                             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-rose-100 border border-rose-200"></span>Zona Bahaya</span>
                         </div>
-                        <div class="lv-help"><span class="material-symbols-outlined" aria-hidden="true">info</span><p><b>Cara membaca:</b> Garis hijau penuh adalah status yang tercatat selama 1 jam terakhir, garis ungu putus-putus adalah prediksi model untuk 1 jam ke depan. Garis tegak <b>Sekarang</b> memisahkan keduanya. Kalau garis ungu naik ke zona kuning atau merah, kondisi diperkirakan memburuk.</p></div>
+                        <div class="lv-help"><span class="material-symbols-outlined" aria-hidden="true">info</span><p><b>Cara membaca:</b> Hijau = status 1 jam terakhir, ungu putus-putus = prediksi 1 jam ke depan, dipisah garis <b>Sekarang</b>. Ungu masuk zona kuning/merah = diperkirakan memburuk.</p></div>
                     </section>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1275,7 +1275,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                                 </div>
                             </div>
                             <div class="lv-chart"><canvas id="confidenceChart"></canvas></div>
-                            <div class="lv-help"><span class="material-symbols-outlined" aria-hidden="true">info</span><p><b>Cara membaca:</b> Seberapa yakin model terhadap hasilnya (0–100%). RF untuk status saat ini, LSTM dan keyakinan prakiraan untuk prediksi ke depan. Di atas 80% hasil cukup bisa dipegang, di bawah 60% sebaiknya dicek bersama data sensor dan kondisi lapangan.</p></div>
+                            <div class="lv-help"><span class="material-symbols-outlined" aria-hidden="true">info</span><p><b>Cara membaca:</b> Keyakinan model (0–100%). Di atas 80% bisa dipegang; di bawah 60% cek data sensor dan lapangan.</p></div>
                         </section>
 
                         <section class="lv-card p-3.5">
@@ -1287,7 +1287,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                             <p class="text-[11px] text-slate-500">Proyeksi berikutnya: <span id="projectedMoistureVal" class="font-mono text-[13px] font-black text-purple-700">—</span> %</p>
                         </div>
                         <div class="lv-chart"><canvas id="forecastMoistureChart"></canvas></div>
-                        <div class="lv-help"><span class="material-symbols-outlined" aria-hidden="true">info</span><p><b>Cara membaca:</b> Garis penuh adalah kelembapan tanah dangkal yang tercatat, garis putus-putus perkiraan sederhana beberapa langkah ke depan dari rata-rata dan arah perubahan data terakhir (bukan model AI). Tombol Interval 1/5 menit mengatur jarak antar titik.</p></div>
+                        <div class="lv-help"><span class="material-symbols-outlined" aria-hidden="true">info</span><p><b>Cara membaca:</b> Garis penuh = kelembapan tercatat, putus-putus = proyeksi sederhana dari tren terakhir (bukan AI). Interval 1/5 menit mengatur jarak titik.</p></div>
                         </section>
                     </div>
                 </div>{{-- /teknisMain --}}
@@ -1305,7 +1305,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                 <section class="warga-only lv-card p-3.5">
                     <h3 class="lv-label">Titik pantau di <span id="wDesaName">desa ini</span></h3>
                     <ul id="wNodeList" class="mt-1.5 divide-y divide-air-200"></ul>
-                    <p class="mt-1.5 text-[11px] text-deep-500">Status desa mengikuti titik paling berisiko yang masih mengirim data (15 menit terakhir).</p>
+                    <p class="mt-1.5 text-[11px] text-deep-500">Status desa = titik paling berisiko yang aktif (15 menit terakhir).</p>
                 </section>
 
                 <section class="warga-only lv-card p-3.5 flex items-start gap-3">

@@ -1009,18 +1009,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
         ['/images/icons/cuaca.svg', 'Info cuaca BMKG', 'Prakiraan cuaca terkini', 'https://www.bmkg.go.id/cuaca/prakiraan-cuaca/35'],
     ];
     $fitur = [
-        ['/images/icons/sensor.svg', 'Pemantauan lereng 24 jam', 'Alat di lereng memeriksa kebasahan tanah, hujan, dan gerakan tanah terus-menerus.'],
-        ['/images/icons/jam.svg', 'Perkiraan 1 jam ke depan', 'Memperkirakan kondisi lereng supaya warga punya waktu bersiap.'],
-        ['/images/icons/wa-peringatan.svg', 'Peringatan lewat WhatsApp', 'Dicek kader desa terlebih dahulu, lalu dikirim ke WhatsApp warga.'],
-        ['/images/icons/rute.svg', 'Peta & rute evakuasi', 'Menunjukkan jalan menuju posko terdekat dari lokasi Anda.'],
-        ['/images/icons/hazard-ditutup.png', 'Laporan kondisi jalan', 'Warga dapat menandai jalan tertutup agar orang lain mencari jalan lain.'],
-        ['/images/icons/surya.svg', 'Tetap bekerja tanpa sinyal', 'Bertenaga surya dan tidak bergantung pada sinyal seluler.'],
+        ['/images/icons/sensor.svg', 'Pemantauan lereng 24 jam', 'Kebasahan tanah, hujan, dan gerakan lereng dicek terus.'],
+        ['/images/icons/jam.svg', 'Perkiraan 1 jam ke depan', 'Warga punya waktu untuk bersiap.'],
+        ['/images/icons/wa-peringatan.svg', 'Peringatan lewat WhatsApp', 'Dicek kader dulu, lalu dikirim ke warga.'],
+        ['/images/icons/rute.svg', 'Peta & rute evakuasi', 'Jalan ke posko terdekat dari lokasi Anda.'],
+        ['/images/icons/hazard-ditutup.png', 'Laporan kondisi jalan', 'Tandai jalan tertutup agar warga lain memutar.'],
+        ['/images/icons/surya.svg', 'Tetap bekerja tanpa sinyal', 'Tenaga surya, tanpa sinyal seluler.'],
     ];
     $panduan = [
-        ['Cek status lereng', 'Buka <b>Pemantauan &amp; Evakuasi</b>, pilih desa, lalu ketuk titik pantau untuk melihat kondisinya.'],
-        ['Kenali rute evakuasi', 'Di peta yang sama, ikuti garis biru dari posisi Anda menuju posko terdekat.'],
-        ['Laporkan jalan bermasalah', 'Di halaman peta, tekan <b>Laporkan Kondisi Jalan</b> bila jalan tertutup atau rusak.'],
-        ['Minta bantuan', 'Tombol <b>telepon</b> di kanan bawah berisi nomor darurat, tombol <b>chat</b> untuk Tanya LARAS.'],
+        ['Cek status lereng', 'Buka <b>Pemantauan &amp; Evakuasi</b>, pilih desa, ketuk titik pantau.'],
+        ['Kenali rute evakuasi', 'Ikuti garis biru di peta menuju posko terdekat.'],
+        ['Laporkan jalan bermasalah', 'Tekan <b>Laporkan Kondisi Jalan</b> di halaman peta.'],
+        ['Minta bantuan', 'Tombol <b>telepon</b> di kanan bawah: nomor darurat. Tombol <b>chat</b>: Tanya LARAS.'],
     ];
     $siap = [
         ['warning', 'Kenali tanda longsor', 'Retakan, rembesan air, pohon miring', 'tanda'],
@@ -1044,7 +1044,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
             </span>
             <h1 class="mt-4 text-[1.7rem] leading-tight sm:text-[2rem] lg:text-[2.3rem] font-extrabold tracking-tight">Lereng Terpantau, Warga Selamat</h1>
             <p class="mt-3 text-[14.5px] leading-relaxed text-deep-100 max-w-[52ch]">
-                LARAS memantau lereng rawan longsor sepanjang hari, memberi peringatan lebih awal kepada warga, dan menuntun menuju posko evakuasi terdekat.
+                Pantau lereng 24 jam, peringatan lebih awal, dan rute ke posko terdekat.
             </p>
             <div class="mt-6 flex flex-wrap gap-2.5">
                 <a href="{{ route('peta-evakuasi.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white text-deep-900 hover:bg-air-100 text-[14px] font-semibold transition">
@@ -1191,7 +1191,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                     <p class="text-[11.5px] text-deep-200">siang dan malam</p>
                 </div>
             </div>
-            <p class="mt-4 pt-3 border-t border-white/10 text-[11.5px] text-deep-200">LARAS melengkapi sistem peringatan dini (EWS) yang sudah ada, bukan menggantikannya. Sumber data kejadian: BNPB, 2025.</p>
+            <p class="mt-4 pt-3 border-t border-white/10 text-[11.5px] text-deep-200">LARAS melengkapi EWS yang ada, bukan menggantikannya. Sumber data: BNPB, 2025.</p>
         </section>
     </div>
 
@@ -1203,7 +1203,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                     <span class="w-9 h-9 rounded-lg bg-white flex items-center justify-center overflow-hidden"><img src="/images/logo_laras.png" alt="" class="w-7 h-7 object-contain"></span>
                     <span class="leading-tight"><span class="block font-heading font-bold text-[16px]">LARAS</span><span class="block text-[10.5px] text-deep-200">Landslide Alert and Rescue Adaptive System</span></span>
                 </div>
-                <p class="mt-3 text-[12.5px] text-deep-200 leading-relaxed">Sistem peringatan dini dan navigasi evakuasi longsor untuk warga Kecamatan Pacet, Kabupaten Mojokerto.</p>
+                <p class="mt-3 text-[12.5px] text-deep-200 leading-relaxed">Peringatan dini dan evakuasi longsor untuk warga Pacet, Mojokerto.</p>
             </div>
             <div>
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-cream-200">Layanan</p>

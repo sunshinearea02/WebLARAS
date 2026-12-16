@@ -23,7 +23,7 @@
                 <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_back</span>Kembali ke Data Lanskap
             </a>
             <h1 class="mt-2 text-[1.5rem] sm:text-[1.7rem] font-bold text-deep-900">{{ $editing ? 'Edit Data Lanskap' : 'Isi Data Lanskap' }}</h1>
-            <p class="text-[13.5px] text-deep-600 mt-1 max-w-2xl">Isi kondisi lereng dalam radius 50 m dari node sensor. Data ini melengkapi telemetri sensor untuk konteks penilaian risiko.</p>
+            <p class="text-[13.5px] text-deep-600 mt-1 max-w-2xl">Kondisi lereng dalam radius 50 m dari node, pelengkap data sensor.</p>
             <a href="{{ route('lanskap.panduan') }}" target="_blank" class="mt-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-air-200 border border-air-300 text-deep-800 text-[12px] font-semibold hover:bg-air-300 transition">
                 <span class="material-symbols-outlined text-[17px]" aria-hidden="true">menu_book</span>Panduan pengisian untuk kader
             </a>
@@ -65,7 +65,7 @@
                     <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4 font-mono">Identitas Lokasi</h3>
                     @if($nodes->isEmpty())
                     <div class="mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl">
-                        Belum ada data di tabel <strong>sensor_nodes</strong>. Tambahkan node sensor terlebih dahulu di database sebelum mengisi data lanskap.
+                        Belum ada data di tabel <strong>sensor_nodes</strong>. Tambahkan node dulu sebelum mengisi data lanskap.
                     </div>
                     @endif
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
