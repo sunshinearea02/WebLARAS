@@ -29,7 +29,7 @@
     <main class="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6 md:py-8">
         <div class="mb-6">
             <h1 class="text-[1.5rem] sm:text-[1.75rem] font-bold text-deep-900">Kontak &amp; Alamat</h1>
-            <p class="text-[14px] text-deep-600 mt-1 max-w-2xl">Nomor darurat dan alamat lembaga penanggulangan bencana untuk wilayah pantau LARAS di Kecamatan Pacet, Kabupaten Mojokerto.</p>
+            <p class="text-[14px] text-deep-600 mt-1 max-w-2xl">Nomor darurat dan alamat lembaga kebencanaan untuk Kec. Pacet, Mojokerto.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -79,7 +79,7 @@
                 <!-- BPBD Provinsi Jawa Timur -->
                 <section class="card p-4 sm:p-5">
                     <h2 class="k-label">{{ $jat['nama'] }}</h2>
-                    <p class="mt-2 text-[13.5px] text-deep-700 leading-relaxed">Pelaksana penanggulangan bencana di tingkat provinsi. Bekerja mengikuti kebijakan BNPB dan bertanggung jawab kepada Gubernur Jawa Timur.</p>
+                    <p class="mt-2 text-[13.5px] text-deep-700 leading-relaxed">Penanggulangan bencana tingkat provinsi Jawa Timur.</p>
                     <dl class="k-row mt-3">
                         <dt>Alamat</dt><dd>{{ $jat['alamat'] }}</dd>
                         <dt>Telepon</dt><dd><a href="{{ $jat['tel'] }}" class="font-semibold hover:text-teal-700">{{ $jat['telp'] }}</a></dd>
@@ -100,7 +100,7 @@
                     </span>
                     <span class="flex-1 min-w-0">
                         <span class="block text-[14px] font-semibold text-deep-900">BPBD kabupaten / kota lain di Jawa Timur</span>
-                        <span class="block text-[12.5px] text-deep-500">Alamat, telepon, dan nomor Pusdalops 38 kabupaten / kota di situs BPBD Jatim</span>
+                        <span class="block text-[12.5px] text-deep-500">Kontak Pusdalops 38 kabupaten/kota di situs BPBD Jatim</span>
                     </span>
                     <span class="material-symbols-outlined text-[18px] text-deep-400 group-hover:text-teal-600" aria-hidden="true">open_in_new</span>
                 </a>

@@ -68,7 +68,7 @@
 
             <div class="text-center text-xs text-slate-500 pt-3 border-t border-slate-100 space-y-1.5">
                 <p>Belum punya akun? <a href="{{ route('signup') }}" class="text-blue-600 font-bold hover:underline">Daftar sebagai kader</a></p>
-                <p class="text-slate-400">Akun baru aktif setelah disetujui Admin. Warga tidak perlu login untuk melihat informasi.</p>
+                <p class="text-slate-400">Akun aktif setelah disetujui Admin. Warga tidak perlu login.</p>
             </div>
         </form>
 

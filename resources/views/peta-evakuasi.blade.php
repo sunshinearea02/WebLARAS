@@ -1066,7 +1066,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                     </span>
                     <div>
                         <h3 class="font-bold text-deep-900 text-[15px]">Hambatan jalan <span id="hazardCount" class="ml-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11.5px] font-semibold"></span></h3>
-                        <p class="text-[12.5px] text-deep-500 max-w-2xl">Jalan tertutup, rusak, atau tergenang yang dilaporkan warga dan petugas. Siapa pun boleh melapor tanpa login; laporan warga dicek kader.</p>
+                        <p class="text-[12.5px] text-deep-500 max-w-2xl">Jalan tertutup, rusak, atau tergenang. Siapa pun boleh melapor tanpa login; dicek kader.</p>
                     </div>
                 </div>
                 <button type="button" onclick="openRoadModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[12.5px] font-semibold transition">
@@ -1081,7 +1081,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h3 class="font-bold text-deep-900 text-[15px]">Titik pantau <span id="nodeCount" class="ml-1 px-2 py-0.5 rounded-full bg-air-200 text-deep-800 text-[11.5px] font-semibold"></span></h3>
-                    <p class="text-[12.5px] text-deep-500">Ketuk salah satu titik untuk melihat kondisi lereng di sekitarnya (radius ±50 m). Jarak antar titik pantau sekitar 100 m.</p>
+                    <p class="text-[12.5px] text-deep-500">Ketuk titik untuk melihat kondisi lereng (radius ±50 m). Jarak antartitik ±100 m.</p>
                 </div>
                 @if(isset($canManage) && $canManage)
                 <button type="button" onclick="openNodeForm(null)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-[12.5px] font-semibold transition">
@@ -1217,7 +1217,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
                     <div class="md:col-span-2">
                         <p class="text-xs text-slate-500 mb-3">
-                            Klik lokasi pada peta, lalu pilih "Tambah posko evakuasi" untuk mengisi koordinat.
+                            Klik peta, lalu pilih "Tambah posko evakuasi".
                         </p>
 
                         <label class="block text-xs font-bold mb-1">
@@ -2305,7 +2305,7 @@ map.on('click', function (event) {
                 <div>
                     <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Nama Pelapor <span class="normal-case font-normal">(boleh dikosongkan)</span></label>
                     <input type="text" id="road_name" maxlength="60" placeholder="Contoh: Budi, RT 02 Padusan" class="w-full px-3 py-2 border border-air-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                    <p class="text-[11px] text-deep-400 mt-1">Laporan tampil di peta dengan label "belum diverifikasi" sampai dicek kader.</p>
+                    <p class="text-[11px] text-deep-400 mt-1">Laporan berlabel "belum diverifikasi" sampai dicek kader.</p>
                 </div>
                 @endguest
                 <div class="flex justify-end gap-2 pt-1">

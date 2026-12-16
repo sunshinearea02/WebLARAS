@@ -25,7 +25,7 @@
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <h2 class="text-[1.75rem] sm:text-[2rem] font-bold text-deep-900">Data Sensor Masuk (Realtime)</h2>
-                <p class="text-deep-500 mt-1 text-[14px] max-w-2xl">Setiap data baru dari node yang masuk ke database tampil otomatis di baris paling atas, tanpa perlu refresh. Status ikut diperbarui begitu dianalisis AI.</p>
+                <p class="text-deep-500 mt-1 text-[14px] max-w-2xl">Data baru muncul otomatis di baris teratas. Status terisi setelah dianalisis AI.</p>
             </div>
             <div class="flex items-center gap-3 text-[13px]">
                 <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-air-300">
@@ -65,7 +65,7 @@
                 </table>
             </div>
         </div>
-        <p class="text-[12px] text-deep-400">ax..gz dalam satuan mentah MPU6050 (1 g = 16384, 1 derajat/detik = 131). Data diperiksa tiap 2 detik; menampilkan 40 data terbaru.</p>
+        <p class="text-[12px] text-deep-400">ax..gz: nilai mentah MPU6050 (1 g = 16384, 1°/detik = 131). 40 data terbaru, dicek tiap 2 detik.</p>
     </div>
 
     <script>

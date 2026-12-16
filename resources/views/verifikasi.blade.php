@@ -19,8 +19,8 @@
         <div>
             <h2 class="text-3xl font-black text-slate-900">Verifikasi Peringatan</h2>
             <p class="text-slate-500 mt-1.5 text-sm max-w-2xl">
-                Peringatan dari AI dikirim ke warga desa terdampak setelah <b>satu kader</b> menyetujui.
-                Tanpa keputusan, peringatan otomatis terkirim ke warga: BAHAYA setelah <b>{{ $autoMinutes }} menit</b>, WASPADA setelah <b>{{ $waspadaMinutes }} menit</b>.
+                Peringatan AI dikirim ke warga setelah <b>satu kader</b> menyetujui.
+                Tanpa keputusan, otomatis terkirim: BAHAYA setelah <b>{{ $autoMinutes }} menit</b>, WASPADA setelah <b>{{ $waspadaMinutes }} menit</b>.
             </p>
             <p class="text-xs text-slate-400 mt-2 font-mono">{{ $kaderCount }} nomor kader menerima pemberitahuan</p>
         </div>
@@ -36,7 +36,7 @@
         @endif
         @if($kaderCount === 0)
             <div class="bg-amber-50 border border-amber-200 text-amber-800 text-sm px-4 py-3 rounded-xl">
-                Belum ada nomor WhatsApp kader. Isi kolom <b>phone</b> akun admin/kader yang aktif. Selama kosong, peringatan langsung dikirim ke warga tanpa verifikasi.
+                Belum ada nomor WhatsApp kader. Isi kolom <b>phone</b> akun admin/kader aktif. Selama kosong, peringatan langsung ke warga tanpa verifikasi.
             </div>
         @endif
 
