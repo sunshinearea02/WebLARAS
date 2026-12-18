@@ -38,8 +38,10 @@ class DashboardController extends Controller
     public function teknis()
     {
         $logs    = $this->recentLogs();   // riwayat dibatasi per node supaya halaman tetap ringan
+        $this->isiHujan($logs->groupBy('node_id')->map->last());   // kartu awal per node diisi dari baris terakhir ini
         $current = SensorLog::latest('timestamp')->first();
         $this->mapFields($current);
+        $this->isiHujan([$current]);
         $nodes   = app(EvacuationMapController::class)->nodesForMap();
 
         return view('data-teknis', compact('logs', 'current', 'nodes'));
@@ -82,6 +84,7 @@ class DashboardController extends Controller
             ->get()
             ->each(fn ($r) => $this->mapFields($r))
             ->keyBy('node_id');
+        $this->isiHujan($latest);
 
         return response()->json(['nodes' => $nodes, 'latest' => $latest])->header('Cache-Control', 'no-store');
     }
@@ -95,6 +98,7 @@ class DashboardController extends Controller
         }
 
         $this->mapFields($current);
+        $this->isiHujan([$current]);
 
         // WhatsApp (GoWA): cadangan bila scheduler belum jalan. Dibatasi 1x per 15 detik.
         try {
@@ -273,6 +277,14 @@ class DashboardController extends Controller
             ->orderByDesc('timestamp')->limit(1000)->pluck('id');
 
         return $query->whereIn('id', $ids)->orderBy('timestamp', 'asc');
+    }
+
+    /** Isi rain_1h_mm (curah hujan 1 jam terakhir, mm/jam) pada baris terakhir tiap node. */
+    protected function isiHujan(iterable $rows): void
+    {
+        $rows = collect($rows)->filter();
+        $mm   = SensorLog::hujanSatuJam($rows);
+        $rows->each(fn ($r) => $r->rain_1h_mm = $mm[$r->node_id] ?? null);
     }
 
     protected function mapFields($model): void

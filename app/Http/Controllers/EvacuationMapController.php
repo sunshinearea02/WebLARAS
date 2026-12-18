@@ -125,11 +125,12 @@ public function getDaftarPosko(): array
                 ->whereIn('id', SensorLog::without('prediction')->selectRaw('MAX(id)')->groupBy('node_id')->toBase())
                 ->get()
                 ->keyBy('node_id');
+            $hujan = SensorLog::hujanSatuJam($latest);   // mm/jam, bukan hujan per paket
         } catch (\Throwable $e) {
             return [];
         }
 
-        return $nodes->map(function (SensorNode $n) use ($latest) {
+        return $nodes->map(function (SensorNode $n) use ($latest, $hujan) {
             $last = $latest->get($n->id);
             $tilt = ($last && ($last->pitch !== null || $last->roll !== null))
                 ? round(max(abs((float) $last->pitch), abs((float) $last->roll)), 1) : null;
@@ -156,7 +157,8 @@ public function getDaftarPosko(): array
                 // accessor SensorLog: membaca kelembapan_dangkal/_dalam (nama kolom baru) maupun nama lama
                 'moisture'      => $last?->moisture_percent !== null ? round($last->moisture_percent, 1) : null,
                 'moisture_deep' => $last?->moisture_percent_deep !== null ? round($last->moisture_percent_deep, 1) : null,
-                'rain'          => $last?->rainfall_mm !== null ? round((float) $last->rainfall_mm, 1) : null,
+                // curah hujan 1 jam terakhir (mm/jam); rainfall_mm saja hanya hujan sejak paket sebelumnya (~12 dtk)
+                'rain'          => $hujan[$n->id] ?? null,
                 'tilt'          => $tilt,
                 // prediksi status 1 jam ke depan dari data terakhir (null bila belum ada)
                 'forecast'      => in_array($fc = strtoupper((string) $last?->forecast_status), ['AMAN', 'WASPADA', 'BAHAYA'], true) ? $fc : null,
