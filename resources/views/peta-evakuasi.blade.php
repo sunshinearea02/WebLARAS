@@ -1566,7 +1566,7 @@ map.on('click', function (event) {
             const warna = statusColor(effStatus(n));
             const angka = (v, u) => (v === null || v === undefined || v === '') ? '–' : esc(v) + u;
             const baris = [['Tanah dangkal', angka(n.moisture, '%')], ['Tanah dalam', angka(n.moisture_deep, '%')],
-                           ['Curah hujan', angka(n.rain, ' mm')], ['Kemiringan', angka(n.tilt, '°')]]
+                           ['Curah hujan', angka(n.rain, ' mm/jam')], ['Kemiringan', angka(n.tilt, '°')]]
                 .map(([k, v]) => `<div style="background:#f5f8fb;border:1px solid #d6e4ef;border-radius:8px;padding:5px 7px"><div style="font-size:10.5px;color:#4f5d96">${k}</div><div style="font-size:13.5px;font-weight:700;color:#1d2a62">${v}</div></div>`).join('');
             const btn = 'display:flex;align-items:center;justify-content:center;gap:4px;flex:1;font-size:11.5px;font-weight:700;padding:7px 8px;border-radius:8px;text-decoration:none';
             return `

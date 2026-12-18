@@ -1011,7 +1011,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
     $mPct  = min(100, max(0, $current->soil_moisture ?? 0));
     $mdPct = min(100, max(0, $current->moisture_percent_deep ?? 0));
-    $r = $current->rainfall_mm ?? 0;
+    $r = $current->rain_1h_mm ?? 0;   // curah hujan 1 jam terakhir (rainfall_mm = hujan per paket ~12 dtk)
     $rainCat = $r > 50 ? ['Sangat lebat', 'text-rose-600'] : ($r > 20 ? ['Lebat', 'text-orange-600'] : ($r > 5 ? ['Sedang', 'text-amber-600'] : ($r > 0 ? ['Ringan', 'text-sky-600'] : ['Tidak hujan', 'text-slate-400'])));
     $wCards = [
         ['wSoil', 'water_drop', 'Air di tanah permukaan', 'Kebasahan tanah dekat permukaan (±25 cm).'],
@@ -1175,8 +1175,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
                                 <p class="font-mono text-[1.15rem] font-semibold text-slate-800"><span id="valRoll">{{ number_format($current->roll ?? 0, 2) }}</span><span class="text-[11px] text-slate-400 ml-0.5">°</span></p>
                             </div>
                             <div class="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
-                                <p class="text-[11px] text-slate-500">Vibrasi</p>
-                                <p class="font-mono text-[1.15rem] font-semibold text-slate-800"><span id="valVibration">{{ number_format($current->vibration ?? 0, 3) }}</span></p>
+                                <p class="text-[11px] text-slate-500" title="Selisih percepatan terhadap 1 g pada bacaan terakhir. Node diam = mendekati 0.">Guncangan</p>
+                                <p class="font-mono text-[1.15rem] font-semibold text-slate-800"><span id="valVibration">{{ $current?->vibration === null ? '–' : number_format($current->vibration, 3) }}</span><span class="text-[11px] text-slate-400 ml-0.5">g</span></p>
                             </div>
                         </div>
                         <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1345,7 +1345,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                                 <tr class="text-slate-500">
                                     <th class="text-left px-3 py-2 font-semibold">Waktu</th>
                                     <th class="text-right px-2 py-2 font-semibold">Lembap %</th>
-                                    <th class="text-right px-2 py-2 font-semibold">Vibrasi</th>
+                                    <th class="text-right px-2 py-2 font-semibold">Guncangan (g)</th>
                                     <th class="text-center px-2 py-2 font-semibold">Status</th>
                                 </tr>
                             </thead>
@@ -1610,10 +1610,11 @@ function updateDOMWithLatest(d) {
     const setEl = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
     setEl('valMoisture', parseFloat(d.soil_moisture || 0).toFixed(1));
     setEl('valMoistureDeep', parseFloat(d.moisture_percent_deep || 0).toFixed(1));
-    setEl('valRainfall', parseFloat(d.rainfall_mm || 0).toFixed(1));
+    const hujanJam = parseFloat(d.rain_1h_mm ?? 0) || 0;   // mm/jam (1 jam terakhir), bukan hujan per paket
+    setEl('valRainfall', hujanJam.toFixed(1));
     setEl('valPitch', parseFloat(d.pitch || 0).toFixed(2));
     setEl('valRoll', parseFloat(d.roll || 0).toFixed(2));
-    setEl('valVibration', parseFloat(d.vibration || 0).toFixed(3));
+    setEl('valVibration', d.vibration === null || d.vibration === undefined ? '–' : parseFloat(d.vibration).toFixed(3));
     setEl('lastUpdate', d.timestamp || '—');
 
     const moistureBar = document.getElementById('valMoistureBar');
@@ -1630,7 +1631,7 @@ function updateDOMWithLatest(d) {
     }
     const rainCat = document.getElementById('valRainfallCategory');
     if (rainCat) {
-        const r = parseFloat(d.rainfall_mm || 0);
+        const r = hujanJam;
         let cat = 'Tidak hujan', color = 'text-slate-400';
         if (r > 50) { cat = 'Sangat lebat'; color = 'text-rose-600'; }
         else if (r > 20) { cat = 'Lebat'; color = 'text-orange-600'; }
@@ -2100,7 +2101,7 @@ function wPushHist(d) {
     if (!t) return;
     if (wHist.length && wHist[wHist.length - 1].t.getTime() === t.getTime()) return;
     wHist.push({ t, moist: wNum(d.soil_moisture ?? d.moisture_percent), deep: wNum(d.moisture_percent_deep),
-                 pitch: wNum(d.pitch), roll: wNum(d.roll), rain: wNum(d.rainfall_mm) });
+                 pitch: wNum(d.pitch), roll: wNum(d.roll), rain: wNum(d.rain_1h_mm ?? d.rainfall_mm) });   // riwayat: >0 = ada hujan
     while (wHist.length > 2000) wHist.shift();
 }
 // data acuan: kira-kira 1 jam sebelum data terbaru (atau data paling awal yang tersedia)
@@ -2177,7 +2178,7 @@ function updateWarga(d) {
     wRenderUpdated();
 
     // --- Kartu kondisi lereng ---
-    const m = wNum(d.soil_moisture ?? d.moisture_percent), md = wNum(d.moisture_percent_deep), rain = wNum(d.rainfall_mm);
+    const m = wNum(d.soil_moisture ?? d.moisture_percent), md = wNum(d.moisture_percent_deep), rain = wNum(d.rain_1h_mm);
     let w = wSoilWord(m);  wSetCard('wSoil', w[0], w[1], w[2], m === null ? '' : m.toFixed(0) + '%', m);
     w = wSoilWord(md);     wSetCard('wDeep', w[0], w[1], w[2], md === null ? '' : md.toFixed(0) + '%', md);
     w = wRainWord(rain);   wSetCard('wRain', w[0], w[1], w[2], rain === null ? '' : rain.toFixed(1) + ' mm/jam', null);
