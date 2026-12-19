@@ -115,7 +115,6 @@ export default function Navbar() {
                   <div role="menu" className="absolute right-0 top-full mt-2 w-[270px] rounded-xl bg-white shadow-[0_12px_32px_-8px_rgba(18,27,68,.35)] ring-1 ring-black/5 overflow-hidden z-[1100]">
                     <div className="px-4 py-3 bg-deep-900/[.04] border-b border-black/5">
                       <div className="text-[14px] font-semibold text-deep-900 truncate">{petugas.nama}</div>
-                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-deep-900 text-[10px] uppercase tracking-wider text-teal-300">{petugas.peran}</span>
                     </div>
                     <div className="py-1.5">
                       {menuProfil.map(([key, label, href, ikon, ket]) => (
