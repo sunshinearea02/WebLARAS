@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Check-in warga">
+  <circle cx="48" cy="48" r="48" fill="#1D2A62"/>
+  <!-- warga + tanda centang (sudah melapor di posko) -->
+  <circle cx="40" cy="34" r="10" fill="#fff"/>
+  <path d="M20 70 c0-12 9-20 20-20 s20 8 20 20z" fill="#fff"/>
+  <circle cx="64" cy="58" r="13" fill="#AFD06E"/>
+  <path d="M58 58 l4.5 4.5 L71 54" fill="none" stroke="#1D2A62" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

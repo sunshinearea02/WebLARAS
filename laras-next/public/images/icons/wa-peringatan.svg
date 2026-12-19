@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Peringatan lewat WhatsApp">
+  <circle cx="48" cy="48" r="48" fill="#537697"/>
+  <!-- gelembung pesan dengan tanda seru -->
+  <path d="M30 27 h36 a7 7 0 0 1 7 7 v22 a7 7 0 0 1 -7 7 h-20 l-11 9 v-9 h-5 a7 7 0 0 1 -7 -7 v-22 a7 7 0 0 1 7 -7z" fill="#fff"/>
+  <rect x="45.5" y="33" width="5" height="15" rx="2.5" fill="#537697"/>
+  <circle cx="48" cy="54.5" r="3" fill="#537697"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Perkiraan 1 jam ke depan">
+  <circle cx="48" cy="48" r="48" fill="#1D2A62"/>
+  <!-- jam dengan panah maju (perkiraan ke depan) -->
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M68 48 a20 20 0 1 1 -6-14.2"/>
+    <path d="M63 24 v10 h-10"/>
+    <path d="M48 37 V49 L56 54"/>
+  </g>
+</svg>
