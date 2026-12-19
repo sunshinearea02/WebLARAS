@@ -22,6 +22,12 @@ Web Laravel tetap online sampai semua halaman selesai dipindah.
 | Nomor WA Warga `/kontak-warga` | ✅ Next.js (admin & kader): tambah / hapus nomor per desa. Tidak mengirim WA; pengiriman tetap lewat alur Laravel/n8n |
 | Verifikasi peringatan & `/api/n8n/alert-tick` | ⏳ tetap di Laravel (verifikasi lewat WhatsApp) |
 
+## Online (Vercel)
+
+Project Vercel **laras-system** (https://laras-system.vercel.app): Root Directory `laras-next`, production branch `laras-nextjs`.
+Env: `DATABASE_URL` (Supabase Transaction pooler, port 6543), `SESSION_SECRET`, `GEMINI_API_KEY` (opsional).
+Web Laravel tetap di project **web-laras** dari branch `main`.
+
 ## Menjalankan di laptop
 
 ```
