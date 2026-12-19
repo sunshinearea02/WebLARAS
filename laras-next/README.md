@@ -19,7 +19,7 @@ Web Laravel tetap online sampai semua halaman selesai dipindah.
 | Data Lanskap `/lanskap`, `/lanskap/isi`, `/lanskap/panduan` | ✅ Next.js: daftar & panduan untuk umum; isi, edit, hapus khusus petugas |
 | Tanya LARAS (pop-up di semua halaman, `/api/chatbot`) | ✅ Next.js: pop-up chat, `/tanya-laras` lama dialihkan ke pop-up. Gemini 2.5 Flash dengan data sensor, BMKG, node & posko; tanpa `GEMINI_API_KEY` memakai jawaban cadangan berbasis aturan |
 | Daftar kader `/daftar` | ✅ Next.js: akun kader berstatus PENDING sampai disetujui admin di `/petugas` |
-| Nomor WA Warga `/kontak-warga` | ✅ Next.js (admin & kader): tambah / hapus nomor per desa. Tidak mengirim WA; pengiriman tetap lewat alur Laravel/n8n |
+| Kelola Warga (nomor WA) `/kontak-warga` | ✅ Next.js (admin & kader): tambah / hapus nomor per desa. Tidak mengirim WA; pengiriman tetap lewat alur Laravel/n8n |
 | Verifikasi peringatan & `/api/n8n/alert-tick` | ⏳ tetap di Laravel (verifikasi lewat WhatsApp) |
 
 ## Online (Vercel)

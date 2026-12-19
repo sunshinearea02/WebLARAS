@@ -54,7 +54,7 @@ export default function KontakWarga({ kontakAwal, desaList }) {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
       <div>
-        <h1 className="text-[1.5rem] sm:text-[1.7rem] font-bold text-deep-900">Nomor WA warga</h1>
+        <h1 className="text-[1.5rem] sm:text-[1.7rem] font-bold text-deep-900">Kelola Warga</h1>
         <p className="text-[13.5px] text-deep-600 mt-1 max-w-3xl">
           Warga hanya menerima peringatan untuk desanya. Pilih &quot;Semua desa&quot; untuk penerima umum (mis. grup BPBD).
           Verifikasi peringatan tetap lewat WhatsApp kader.

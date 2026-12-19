@@ -10,7 +10,7 @@ import { safe } from '@/lib/db';
 import { daftarKontak, daftarDesa } from '@/lib/kontakWarga';
 import KontakWarga from '@/components/kontak/KontakWarga';
 
-export const metadata = { title: 'Nomor WA Warga — LARAS', robots: { index: false } };
+export const metadata = { title: 'Kelola Warga — LARAS', robots: { index: false } };
 
 export default function Halaman() {
   return (
