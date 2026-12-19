@@ -1196,6 +1196,34 @@ svg.leaflet-image-layer.leaflet-interactive path {
                         </div>
                     </section>
 
+                    <!-- Daya node (power monitoring dari INA219) -->
+                    <section class="lv-card p-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="lv-label">Daya node</h3>
+                            <span id="pwrChip" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">Tidak terbaca</span>
+                        </div>
+                        <div class="mt-3 grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-3">
+                            <div class="grid grid-cols-3 sm:grid-cols-1 gap-2.5">
+                                <div class="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
+                                    <p class="text-[11px] text-slate-500">Sisa baterai</p>
+                                    <p class="font-mono text-[1.15rem] font-semibold text-slate-800"><span id="pwrPct">–</span><span class="text-[11px] text-slate-400 ml-0.5">%</span></p>
+                                    <div class="w-full bg-slate-200/70 rounded-full h-1.5 mt-1"><div id="pwrBar" class="h-1.5 rounded-full transition-all duration-300 bg-slate-300" style="width:0%"></div></div>
+                                </div>
+                                <div class="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
+                                    <p class="text-[11px] text-slate-500">Tegangan</p>
+                                    <p class="font-mono text-[1.15rem] font-semibold text-slate-800"><span id="pwrVolt">–</span><span class="text-[11px] text-slate-400 ml-0.5">V</span></p>
+                                </div>
+                                <div class="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
+                                    <p class="text-[11px] text-slate-500">Perubahan tegangan</p>
+                                    <p class="font-mono text-[1.15rem] font-semibold text-slate-800"><span id="pwrTrend">–</span></p>
+                                    <p id="pwrTrendTxt" class="text-[11.5px] font-semibold text-slate-400">&nbsp;</p>
+                                </div>
+                            </div>
+                            <div class="lv-chart" style="height:100%;min-height:200px"><canvas id="batteryChart"></canvas></div>
+                        </div>
+                        <div class="lv-help"><span class="material-symbols-outlined" aria-hidden="true">info</span><p><b>Cara membaca:</b> Diukur sensor INA219 di node. Di bawah 20% node bisa mati, cek panel surya atau ganti baterai. Tegangan naik terus biasanya berarti sedang diisi.</p></div>
+                    </section>
+
                     <!-- Grafik riwayat -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         @foreach([
@@ -1346,11 +1374,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
                                     <th class="text-left px-3 py-2 font-semibold">Waktu</th>
                                     <th class="text-right px-2 py-2 font-semibold">Lembap %</th>
                                     <th class="text-right px-2 py-2 font-semibold">Guncangan (g)</th>
+                                    <th class="text-right px-2 py-2 font-semibold">Baterai %</th>
                                     <th class="text-center px-2 py-2 font-semibold">Status</th>
                                 </tr>
                             </thead>
                             <tbody id="logBody" class="divide-y divide-slate-50">
-                                <tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">Memuat…</td></tr>
+                                <tr><td colspan="5" class="px-3 py-6 text-center text-slate-400">Memuat…</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -2308,7 +2337,9 @@ function renderNodeBar() {
         const on = sameId(n.id, selNode), ui = ST_UI[nodeState(n)];
         return '<button type="button" role="tab" data-node="' + esc(n.id) + '" aria-selected="' + on + '" title="' + esc(nodeName(n)) + '" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[12px] font-semibold transition '
             + (on ? 'bg-deep-900 border-deep-900 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400') + '">'
-            + '<span class="w-2 h-2 rounded-full ' + ui[1] + '"></span>' + esc(n.node_code || nodeName(n)) + '</button>';
+            + '<span class="w-2 h-2 rounded-full ' + ui[1] + '"></span>' + esc(n.node_code || nodeName(n))
+            + (battPct(LATEST[n.id]) === null ? '' : '<span class="font-normal ' + (on ? 'text-slate-300' : (battPct(LATEST[n.id]) < 20 ? 'text-rose-600' : 'text-slate-400')) + '">· ' + battPct(LATEST[n.id]) + '%</span>')
+            + '</button>';
     }).join('');
 }
 function renderLogTable() {
@@ -2321,8 +2352,76 @@ function renderLogTable() {
         return '<tr class="hover:bg-slate-50/50"><td class="px-3 py-1.5 font-mono text-slate-500 text-[10.5px]">' + esc(fmtLabel(l.timestamp)) + '</td>'
             + '<td class="px-2 py-1.5 text-right font-mono text-slate-700">' + (parseFloat(l.soil_moisture ?? l.moisture_percent) || 0).toFixed(1) + '</td>'
             + '<td class="px-2 py-1.5 text-right font-mono text-slate-700">' + (parseFloat(l.vibration) || 0).toFixed(3) + '</td>'
+            + '<td class="px-2 py-1.5 text-right font-mono ' + pwrLevel(battPct(l))[2] + '">' + (battPct(l) === null ? '–' : battPct(l)) + '</td>'
             + '<td class="px-2 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold ' + bg + '">' + esc(ls) + '</span></td></tr>';
-    }).join('') : '<tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">Belum ada data dari titik ini.</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="px-3 py-6 text-center text-slate-400">Belum ada data dari titik ini.</td></tr>';
+}
+
+// ---------- Daya node (INA219): persen & tegangan baterai ----------
+let batteryChart = null;
+function battPct(l) { const v = parseFloat(l?.battery_percent); return Number.isFinite(v) ? Math.round(v) : null; }
+function battVolt(l) { const v = parseFloat(l?.battery_voltage); return Number.isFinite(v) ? v : null; }
+// [label, kelas chip, kelas teks, warna bar]: Baik >= 50%, Sedang 20-49%, Lemah < 20%
+function pwrLevel(p) {
+    if (p === null) return ['Tidak terbaca', 'bg-slate-100 text-slate-500', 'text-slate-400', 'bg-slate-300'];
+    if (p < 20) return ['Lemah', 'bg-rose-100 text-rose-700', 'text-rose-600', 'bg-rose-500'];
+    if (p < 50) return ['Sedang', 'bg-yellow-100 text-yellow-700', 'text-yellow-700', 'bg-yellow-500'];
+    return ['Baik', 'bg-emerald-100 text-emerald-700', 'text-slate-700', 'bg-emerald-500'];
+}
+function renderPower(row) {
+    const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const p = battPct(row), v = battVolt(row), lv = pwrLevel(p);
+    setEl('pwrPct', p === null ? '–' : p);
+    setEl('pwrVolt', v === null ? '–' : v.toFixed(2));
+    const chip = document.getElementById('pwrChip');
+    if (chip) { chip.textContent = lv[0]; chip.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold ' + lv[1]; }
+    const bar = document.getElementById('pwrBar');
+    if (bar) { bar.style.width = (p === null ? 0 : Math.min(100, Math.max(0, p))) + '%'; bar.className = 'h-1.5 rounded-full transition-all duration-300 ' + lv[3]; }
+
+    // perubahan tegangan dibanding data ~1 jam sebelumnya (atau data terlama, minimal 10 menit)
+    const ms = l => new Date(String(l.timestamp).replace(' ', 'T')).getTime();
+    const withV = nodeLogs.filter(l => battVolt(l) !== null);
+    let trend = '–', txt = 'Belum cukup data', cls = 'text-slate-400';
+    if (v !== null && row && withV.length) {
+        const tNow = ms(row);
+        const old = withV.filter(l => tNow - ms(l) >= 60 * 60000).pop()
+            || withV.find(l => tNow - ms(l) >= 10 * 60000);
+        if (old) {
+            const dv = v - battVolt(old), mnt = Math.round((tNow - ms(old)) / 60000);
+            const rentang = mnt >= 60 ? '1 jam' : mnt + ' mnt';
+            trend = (dv >= 0 ? '+' : '') + dv.toFixed(2) + ' V';
+            if (dv > 0.02) { txt = 'Naik dalam ' + rentang + ', kemungkinan diisi'; cls = 'text-emerald-600'; }
+            else if (dv < -0.02) { txt = 'Turun dalam ' + rentang; cls = 'text-amber-600'; }
+            else { txt = 'Stabil dalam ' + rentang; cls = 'text-slate-500'; }
+        }
+    }
+    setEl('pwrTrend', trend);
+    const tt = document.getElementById('pwrTrendTxt');
+    if (tt) { tt.textContent = txt; tt.className = 'text-[11.5px] font-semibold ' + cls; }
+
+    const canvas = document.getElementById('batteryChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+    const slice = nodeLogs.slice(-100);
+    if (batteryChart) batteryChart.destroy();
+    batteryChart = new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels: slice.map(d => fmtLabel(d.timestamp)),
+            datasets: [
+                { label: 'Baterai (%)', data: slice.map(battPct), borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.08)', fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2, yAxisID: 'y', spanGaps: true },
+                { label: 'Tegangan (V)', data: slice.map(battVolt), borderColor: '#6366f1', borderDash: [5, 4], tension: 0.3, pointRadius: 0, borderWidth: 1.5, yAxisID: 'y1', spanGaps: true },
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { display: true, position: 'top', align: 'end' } },
+            scales: {
+                y: { min: 0, max: 100, grid: { color: '#f1f5f9' }, title: { display: true, text: '%' } },
+                y1: { position: 'right', suggestedMin: 3.3, suggestedMax: 4.2, grid: { display: false }, title: { display: true, text: 'V' } },
+                x: { grid: { color: '#f1f5f9' } }
+            }
+        }
+    });
 }
 
 // Tampilan warga: status desa + kartu sensor dari titik paling berisiko
@@ -2343,6 +2442,7 @@ function refreshTeknis() {
     document.getElementById('statusNodeCode').textContent = n ? '· ' + (n.node_code || '') : '';
     const row = selNode !== null ? LATEST[selNode] : null;
     if (row) updateDOMWithLatest(row);
+    renderPower(row);
     const state = n ? nodeState(n) : 'NODATA';
     if (!row || state === 'OFFLINE' || state === 'NODATA') {
         document.getElementById('statusCard').className = 'transition-all duration-300 rounded-xl border-l-4 border p-4 flex flex-wrap items-center justify-between gap-3 bg-slate-50 border-slate-400';
