@@ -18,9 +18,12 @@ const MENU = [
 ];
 /** Menu tambahan untuk admin & kader yang sudah login. */
 /** Menu admin & kader (sama dengan Laravel): Edukasi diganti Data Lanskap & Dashboard Sensor. */
-const MENU_PETUGAS = [['lanskap', 'Data Lanskap', '/lanskap'], ['teknis', 'Dashboard Sensor', '/data-teknis'], ['kontakwa', 'Nomor WA Warga', '/kontak-warga']];
-/** Khusus admin: setujui pendaftar kader & buat akun petugas. */
-const MENU_ADMIN = [['petugas', 'Kelola Petugas', '/petugas']];
+const MENU_PETUGAS = [['lanskap', 'Data Lanskap', '/lanskap'], ['teknis', 'Dashboard Sensor', '/data-teknis']];
+/** Menu di dropdown profil (klik nama petugas). Kelola Petugas khusus admin. */
+const MENU_PROFIL = [
+  ['kontakwa', 'Kelola Warga', '/kontak-warga', 'contacts', 'Nomor WA penerima peringatan'],
+  ['petugas', 'Kelola Petugas', '/petugas', 'manage_accounts', 'Setujui kader & buat akun', 'admin'],
+];
 
 function activeKey(path) {
   if (path === '/') return 'home';
@@ -49,9 +52,22 @@ export default function Navbar() {
   const active = activeKey(path);
   const pillRow = useRef(null);
   const [petugas, setPetugas] = useState(null);
-  const menu = petugas
-    ? [...MENU.filter((m) => m[0] !== 'edukasi'), ...MENU_PETUGAS, ...(petugas.peran === 'admin' ? MENU_ADMIN : [])]
-    : MENU;
+  const [profilBuka, setProfilBuka] = useState(false);
+  const profilRef = useRef(null);
+  const menu = petugas ? [...MENU.filter((m) => m[0] !== 'edukasi'), ...MENU_PETUGAS] : MENU;
+  const menuProfil = petugas ? MENU_PROFIL.filter((m) => !m[5] || m[5] === petugas.peran) : [];
+  const profilAktif = menuProfil.some((m) => m[0] === active);
+
+  // dropdown profil: tutup saat pindah halaman, klik di luar, atau tekan Esc
+  useEffect(() => { setProfilBuka(false); }, [path]);
+  useEffect(() => {
+    if (!profilBuka) return;
+    const luar = (e) => { if (!profilRef.current?.contains(e.target)) setProfilBuka(false); };
+    const esc = (e) => { if (e.key === 'Escape') setProfilBuka(false); };
+    document.addEventListener('mousedown', luar);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', luar); document.removeEventListener('keydown', esc); };
+  }, [profilBuka]);
 
   // status login dibaca dari server (cookie sesi httpOnly tidak bisa dibaca JavaScript)
   useEffect(() => {
@@ -88,18 +104,39 @@ export default function Navbar() {
 
           <div className="ml-auto flex items-center gap-2">
             {petugas ? (
-              <>
-                <span className="hidden sm:flex items-center gap-2 text-white text-[14px] font-semibold max-w-[220px]" title={petugas.nama}>
-                  <span className="material-symbols-outlined text-[22px] text-teal-300" aria-hidden="true">account_circle</span>
-                  <span className="truncate">{petugas.nama}</span>
-                  <span className="shrink-0 px-2 py-0.5 rounded-full bg-white/10 text-[11px] uppercase tracking-wider text-teal-300">{petugas.peran}</span>
-                </span>
-                <form action={keluar}>
-                  <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-white/25 hover:bg-white/10 text-white text-[14px] font-semibold font-heading transition whitespace-nowrap">
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>Keluar
-                  </button>
-                </form>
-              </>
+              <div ref={profilRef} className="relative">
+                <button type="button" onClick={() => setProfilBuka((v) => !v)} aria-haspopup="menu" aria-expanded={profilBuka}
+                  className={`flex items-center gap-2 px-2 sm:px-3 py-1.5 rounded-lg text-white text-[14px] font-semibold max-w-[240px] transition hover:bg-white/10 ${profilBuka || profilAktif ? 'bg-white/10' : ''}`} title={petugas.nama}>
+                  <span className="material-symbols-outlined text-[24px] text-teal-300" aria-hidden="true">account_circle</span>
+                  <span className="hidden sm:inline truncate">{petugas.nama}</span>
+                  <span className={`material-symbols-outlined text-[20px] transition-transform ${profilBuka ? 'rotate-180' : ''}`} aria-hidden="true">expand_more</span>
+                </button>
+                {profilBuka && (
+                  <div role="menu" className="absolute right-0 top-full mt-2 w-[270px] rounded-xl bg-white shadow-[0_12px_32px_-8px_rgba(18,27,68,.35)] ring-1 ring-black/5 overflow-hidden z-[1100]">
+                    <div className="px-4 py-3 bg-deep-900/[.04] border-b border-black/5">
+                      <div className="text-[14px] font-semibold text-deep-900 truncate">{petugas.nama}</div>
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-deep-900 text-[10px] uppercase tracking-wider text-teal-300">{petugas.peran}</span>
+                    </div>
+                    <div className="py-1.5">
+                      {menuProfil.map(([key, label, href, ikon, ket]) => (
+                        <Link key={key} href={href} role="menuitem"
+                          className={`flex items-start gap-3 px-4 py-2.5 hover:bg-deep-900/[.05] ${active === key ? 'bg-deep-900/[.06]' : ''}`}>
+                          <span className="material-symbols-outlined text-[20px] text-deep-900/70 mt-0.5" aria-hidden="true">{ikon}</span>
+                          <span className="leading-tight">
+                            <span className={`block text-[14px] font-semibold ${active === key ? 'text-teal-700' : 'text-deep-900'}`}>{label}</span>
+                            <span className="block text-[12px] text-deep-900/55">{ket}</span>
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                    <form action={keluar} className="border-t border-black/5 py-1.5">
+                      <button type="submit" role="menuitem" className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-[14px] font-semibold text-red-600 hover:bg-red-50">
+                        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>Keluar
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </div>
             ) : active !== 'login' && (
               <Link href={path === '/' ? '/login' : `/login?kembali=${encodeURIComponent(path)}`} className="inline-flex items-center px-4 py-2 rounded-lg bg-teal-300 hover:bg-teal-200 text-deep-900 text-[14px] font-semibold font-heading transition whitespace-nowrap">
                 Masuk<span className="hidden sm:inline">&nbsp;Petugas</span>
