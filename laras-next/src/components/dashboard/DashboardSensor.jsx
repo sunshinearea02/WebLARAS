@@ -1,104 +1,129 @@
 'use client';
 /**
- * Dashboard Sensor (khusus admin & kader). Pindahan data-teknis.blade.php dengan tata letak yang sama:
- *   kiri  : pilih titik, status, bacaan sensor, daya node, grafik riwayat, analitik & prediksi
- *   kanan : tautan BMKG, pembaruan otomatis, tabel 50 data terbaru
- * Data diperbarui tiap 10 detik lewat /api/dashboard-sensor (tidak memicu WhatsApp).
+ * Dashboard Sensor (khusus admin & kader), satu halaman berisi:
+ *   1. pilih desa & titik
+ *   2. ringkasan titik : status + bacaan terakhir dalam satu kartu
+ *   3. prediksi 1 jam  : status sekarang -> 60 menit lagi + arahan kader (tanpa grafik)
+ *   4. grafik riwayat  : kelembapan, kemiringan, baterai, status (pilih lewat tab)
+ *   5. data lengkap    : tabel sensor_data + hasil AI (dulu halaman Data Sensor)
+ * Ringkasan diperbarui tiap 10 detik (/api/dashboard-sensor), tabel tiap 3 detik (/api/data-sensor).
+ * Semuanya hanya membaca data: tidak memicu WhatsApp.
  */
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Grafik from './Grafik';
+import TabelDataSensor from './TabelDataSensor';
 import {
-  PAGE, PRED_HISTORY_MIN, PRED_HORIZON_MIN, RANK, ST_UI, STATUS_BLOK,
-  angka, battPct, battVolt, desaList, fmtLabel, fx, hhmm, hhmmss, kategoriHujan, lalu,
-  nodeName, nodeState, pageSlice, projectMoisture, pwrLevel, repNode, sameId, sampleByInterval,
-  statusToNumber, statusWarna, totalPage, trenTegangan, warnaLembap, wibMs,
+  RANK, ST_UI, STATUS_BLOK,
+  angka, battPct, battVolt, desaList, fmtLabel, fx, hhmm, kategoriHujan, lalu,
+  nodeName, nodeState, pageSlice, pwrLevel, repNode, sameId,
+  statusToNumber, statusWarna, totalPage, trenTegangan, wibMs,
 } from './dashUtil';
 
 const GRID = { color: '#f1f5f9' };
 const statusTicks = (axis) => { axis.ticks = [1, 2, 3].map((value) => ({ value })); };
 const labelStatus = (v) => ({ 1: 'AMAN', 2: 'WASPADA', 3: 'BAHAYA' }[v] || '');
 const KATA = { AMAN: 'Aman', WASPADA: 'Waspada', BAHAYA: 'Bahaya' };
-const PRED_TEXT = { AMAN: 'text-emerald-700', WASPADA: 'text-amber-700', BAHAYA: 'text-rose-700' };
-const PRED_BOX = { AMAN: 'bg-emerald-50 border-emerald-200', WASPADA: 'bg-amber-50 border-amber-200', BAHAYA: 'bg-rose-50 border-rose-200' };
-/** Kartu status titik (sama dengan Laravel): [kelas kartu, kelas teks]. */
-const KARTU_STATUS = {
-  BAHAYA: ['bg-rose-50 border-rose-500', 'text-rose-700'],
-  WASPADA: ['bg-yellow-50 border-yellow-500', 'text-yellow-700'],
-  AMAN: ['bg-white border-emerald-500', 'text-emerald-700'],
-};
+const TITIK = { AMAN: 'bg-emerald-500', WASPADA: 'bg-amber-400', BAHAYA: 'bg-rose-500' };
+const TEKS = { AMAN: 'text-emerald-700', WASPADA: 'text-amber-700', BAHAYA: 'text-rose-700' };
+/** Kotak prediksi 60 menit diberi warna lembut sesuai statusnya. */
+const BLOK_PRED = { AMAN: 'border-emerald-200 bg-emerald-50/60', WASPADA: 'border-amber-200 bg-amber-50', BAHAYA: 'border-rose-200 bg-rose-50' };
+/** Garis warna di kiri kartu ringkasan. */
+const TEPI = { BAHAYA: 'border-l-rose-500', WASPADA: 'border-l-amber-400', AMAN: 'border-l-emerald-500' };
 
-/** Keterangan "cara membaca" di bawah grafik. */
-const Bantuan = ({ children }) => (
-  <div className="lv-help"><span className="material-symbols-outlined" aria-hidden="true">info</span><p><b>Cara membaca:</b> {children}</p></div>
-);
-
-/** Tombol ← Slide x / y → untuk grafik riwayat. */
-function Halaman({ ke, total, set }) {
-  return (
-    <div className="flex items-center gap-1">
-      <button type="button" className="lv-nav" disabled={ke <= 0} onClick={() => set(ke - 1)} aria-label="Sebelumnya">&#8592;</button>
-      <span className="text-[10.5px] text-slate-400 font-mono min-w-[64px] text-center">Slide {ke + 1} / {total}</span>
-      <button type="button" className="lv-nav" disabled={ke >= total - 1} onClick={() => set(ke + 1)} aria-label="Berikutnya">&#8594;</button>
-    </div>
-  );
-}
-
-/** Kartu grafik riwayat yang bisa digeser per 10 data. */
-function Riwayat({ judul, sub, data, buat, bantuan }) {
-  const total = totalPage(data);
-  const [hal, setHal] = useState(null);             // null = halaman terbaru (ikut bergeser saat data baru masuk)
-  const ke = hal === null ? total - 1 : Math.min(hal, total - 1);
-  const potong = useMemo(() => pageSlice(data, ke), [data, ke]);
-  const config = useMemo(() => buat(potong), [buat, potong]);
-  return (
-    <section className="lv-card p-3.5">
-      <div className="flex justify-between items-center gap-2 mb-2">
-        <div>
-          <h3 className="text-[12.5px] font-semibold text-slate-700">{judul}</h3>
-          {sub && <p className="text-[10.5px] text-slate-400">{sub}</p>}
-        </div>
-        <Halaman ke={ke} total={total} set={(v) => setHal(v >= total - 1 ? null : v)} />
-      </div>
-      <Grafik config={config} tinggi={150} label={judul} />
-      <Bantuan>{bantuan}</Bantuan>
-    </section>
-  );
-}
-
-
-// ---------------- konfigurasi grafik ----------------
+// ---------------- konfigurasi grafik riwayat ----------------
 const garis = (label, data, warna, isi = true) => ({
   label, data, borderColor: warna, backgroundColor: `${warna}14`, fill: isi, tension: 0.4, pointRadius: 3, borderWidth: 2, spanGaps: true,
 });
 const sumbuPersen = { min: 0, max: 100, grid: GRID, ticks: { callback: (v) => `${v}%` } };
+const opsi = (extra = {}) => ({ responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'top', align: 'end' } }, ...extra });
+const label = (s) => s.map((d) => fmtLabel(d.timestamp));
 
-const buatLembap = (s) => ({ type: 'line', data: { labels: s.map((d) => fmtLabel(d.timestamp)), datasets: [garis('Kelembapan dangkal (%)', s.map((d) => d.soil_moisture), '#437118')] },
-  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: sumbuPersen, x: { grid: GRID } } } });
-const buatDalam = (s) => ({ type: 'line', data: { labels: s.map((d) => fmtLabel(d.timestamp)), datasets: [garis('Kelembapan dalam (%)', s.map((d) => d.moisture_percent_deep), '#1d2a62')] },
-  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: sumbuPersen, x: { grid: GRID } } } });
-const buatAksel = (s) => ({ type: 'line', data: { labels: s.map((d) => fmtLabel(d.timestamp)), datasets: [
-  { ...garis('X', s.map((d) => d.accel_x), '#1d2a62', false), pointRadius: 2, borderWidth: 1.5 },
-  { ...garis('Y', s.map((d) => d.accel_y), '#437118', false), pointRadius: 2, borderWidth: 1.5 },
-  { ...garis('Z', s.map((d) => d.accel_z), '#a99f45', false), pointRadius: 2, borderWidth: 1.5 },
-] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { x: { grid: GRID }, y: { grid: GRID } } } });
-const buatStatus = (s) => {
-  const st = s.map((d) => d.status);
-  return { type: 'line', data: { labels: s.map((d) => fmtLabel(d.timestamp)), datasets: [{
-    label: 'Status lereng', data: st.map(statusToNumber), stepped: 'before', fill: false, borderWidth: 2.5, pointRadius: 4, pointHoverRadius: 6,
-    pointBackgroundColor: st.map(statusWarna), pointBorderColor: '#fff', pointBorderWidth: 1.5,
-    segment: { borderColor: (ctx) => statusWarna(st[ctx.p1DataIndex]) },
-  }] }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-    plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` Status: ${(st[c.dataIndex] || 'UNKNOWN').toUpperCase()}` } } },
-    scales: { y: { min: 0.5, max: 3.5, grid: GRID, afterBuildTicks: statusTicks, ticks: { callback: labelStatus } }, x: { grid: GRID } } } };
-};
-const buatYakin = (s) => ({ type: 'line', data: { labels: s.map((d) => fmtLabel(d.timestamp)), datasets: [
-  garis('Keyakinan RF', s.map((d) => d.rf_confidence), '#437118', false),
-  garis('Keyakinan LSTM', s.map((d) => d.lstm_confidence), '#1d2a62', false),
-  { ...garis('Keyakinan prakiraan', s.map((d) => d.forecast_confidence), '#a99f45', false), borderDash: [4, 3] },
-] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' },
-  tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.raw != null ? `${c.raw.toFixed(1)}%` : 'N/A'}` } } },
-  scales: { y: sumbuPersen, x: { grid: GRID } } } });
+const GRAFIK = [
+  {
+    key: 'lembap', judul: 'Kelembapan tanah',
+    buat: (s) => ({ type: 'line', data: { labels: label(s), datasets: [
+      garis('Dangkal ±25 cm', s.map((d) => d.soil_moisture), '#437118'),
+      { ...garis('Dalam ±75 cm', s.map((d) => d.moisture_percent_deep), '#1d2a62'), fill: false },
+    ] }, options: opsi({ scales: { y: sumbuPersen, x: { grid: GRID } } }) }),
+    bantuan: 'Kelembapan di atas 55% menunjukkan kondisi tanah basah, sedangkan di atas 75% menandakan tanah hampir jenuh air. Jika kelembapan tanah bagian dalam juga meningkat, berarti air telah meresap lebih jauh ke dalam tanah sehingga perlu diwaspadai.',
+  },
+  {
+    key: 'gerak', judul: 'Kemiringan',
+    buat: (s) => ({ type: 'line', data: { labels: label(s), datasets: [
+      garis('Pitch (°)', s.map((d) => d.pitch), '#1d2a62', false),
+      garis('Roll (°)', s.map((d) => d.roll), '#a99f45', false),
+    ] }, options: opsi({ scales: { y: { grid: GRID }, x: { grid: GRID } } }) }),
+    bantuan: 'Batang dalam posisi stabil ditunjukkan oleh garis yang datar, sedangkan garis yang terus berubah menunjukkan adanya perubahan kemiringan batang akibat pergerakan tanah.',
+  },
+  {
+    key: 'baterai', judul: 'Baterai',
+    buat: (s) => ({ type: 'line', data: { labels: label(s), datasets: [
+      { ...garis('Baterai (%)', s.map(battPct), '#0d9488'), yAxisID: 'y' },
+      { ...garis('Tegangan (V)', s.map(battVolt), '#6366f1', false), borderDash: [5, 4], yAxisID: 'y1' },
+    ] }, options: opsi({ scales: { y: { min: 0, max: 100, grid: GRID, title: { display: true, text: '%' } },
+      y1: { position: 'right', suggestedMin: 3.3, suggestedMax: 4.2, grid: { display: false }, title: { display: true, text: 'V' } }, x: { grid: GRID } } }) }),
+    bantuan: 'Di bawah 20% node bisa mati: cek panel surya atau ganti baterai.',
+  },
+  {
+    key: 'status', judul: 'Status lereng', pakaiRiwayat: true,
+    buat: (s) => {
+      const st = s.map((d) => d.status);
+      return { type: 'line', data: { labels: label(s), datasets: [{
+        label: 'Status lereng', data: st.map(statusToNumber), stepped: 'before', fill: false, borderWidth: 2.5, pointRadius: 4,
+        pointBackgroundColor: st.map(statusWarna), pointBorderColor: '#fff', pointBorderWidth: 1.5,
+        segment: { borderColor: (ctx) => statusWarna(st[ctx.p1DataIndex]) },
+      }] }, options: opsi({ plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` Status: ${(st[c.dataIndex] || 'UNKNOWN').toUpperCase()}` } } },
+        scales: { y: { min: 0.5, max: 3.5, grid: GRID, afterBuildTicks: statusTicks, ticks: { callback: labelStatus } }, x: { grid: GRID } } }) };
+    },
+    bantuan: 'Menampilkan hasil klasifikasi kondisi lereng oleh AI pada setiap pembaruan data. Garis yang meningkat menunjukkan kondisi semakin berisiko (Aman → Waspada → Bahaya), sedangkan garis yang menurun menandakan kondisi mulai membaik.',
+  },
+];
+
+/**
+ * Arahan kader sesuai status. Isinya sama dengan pesan WA kader di n8n (node Bangun Pesan:
+ * VERIFIKASI, PRAKIRAAN, NODE_OFFLINE) dan batas balasan di node Konfigurasi
+ * (verifikasiKader.batasMenit: BAHAYA 5 menit, WASPADA 10 menit). Ubah di dua tempat bila alurnya berubah.
+ */
+function arahanKader(kunci, kini, nanti) {
+  if (kunci === 'OFFLINE' || kunci === 'NODATA') return [
+    ['Cek node', 'Baterai, panel surya, dan antena LoRa di titik ini.'],
+    ['Cek gateway', 'Raspberry Pi dan internet di posko.'],
+    ['Pantau lagi', 'Status baru bisa dipercaya setelah data masuk lagi.'],
+  ];
+  if (kini === 'BAHAYA') return [
+    ['Cek lokasi', 'Lihat retakan baru, rembesan air, tiang miring, suara gemuruh.'],
+    ['Verifikasi di WA', 'Balas 1 valid, 2 sebagian, 3 alarm palsu. Tanpa balasan 5 menit, otomatis diteruskan ke warga.'],
+    ['Evakuasi warga', 'Arahkan ke posko lewat jalur evakuasi, jangan lewat tebing atau jalan pintas.'],
+    ['Check-in di posko', 'Catat warga yang sudah datang di menu Check-in Warga.'],
+  ];
+  if (kini === 'WASPADA') return [
+    ['Cek lokasi', 'Lihat retakan baru, rembesan air, tiang miring, suara gemuruh.'],
+    ['Verifikasi di WA', 'Balas 1 valid, 2 sebagian, 3 alarm palsu. Tanpa balasan 10 menit, otomatis diteruskan ke warga.'],
+    ['Siagakan warga', 'Minta warga siapkan tas siaga dan pelajari rute evakuasi.'],
+    nanti === 'BAHAYA'
+      ? ['Siapkan posko', 'Diperkirakan naik ke Bahaya dalam 1 jam: pastikan posko dan jalur evakuasi siap.']
+      : ['Pantau', 'Pantau halaman ini sampai status turun.'],
+  ];
+  if (nanti === 'WASPADA' || nanti === 'BAHAYA') return [
+    ['Pantau lereng', `Diperkirakan ${KATA[nanti]} dalam 1 jam. Belum perlu disebarkan ke warga.`],
+    ['Siapkan posko', 'Pastikan posko dan jalur evakuasi siap dipakai.'],
+  ];
+  return [['Pantau rutin', 'Tidak ada tindakan khusus.']];
+}
+
+/** Satu angka di kartu ringkasan (tanpa kotak; dipisah garis tipis). */
+function Angka({ judul, nilai, satuan, ket, kelasKet = 'text-slate-500' }) {
+  return (
+    <div className="min-w-0 px-4 py-3">
+      <p className="text-[11.5px] text-slate-500 whitespace-nowrap">{judul}</p>
+      <p className="font-mono text-[1.25rem] font-semibold text-slate-800 leading-tight whitespace-nowrap">
+        {nilai}{satuan && <span className="text-[11px] text-slate-400 ml-0.5 font-sans">{satuan}</span>}
+      </p>
+      {ket && <p className={`text-[11.5px] font-semibold leading-snug ${kelasKet}`}>{ket}</p>}
+    </div>
+  );
+}
 
 export default function DashboardSensor({ nodesAwal, latestAwal, logsAwal, desaUtama, urlPeta }) {
   const [nodes, setNodes] = useState(nodesAwal);
@@ -108,10 +133,12 @@ export default function DashboardSensor({ nodesAwal, latestAwal, logsAwal, desaU
   const [selDesa, setSelDesa] = useState(null);
   const [selNode, setSelNode] = useState(null);
   const [riwayat, setRiwayat] = useState(null);       // riwayat 1000 data titik terpilih (status & prediksi)
-  const [otomatis, setOtomatis] = useState(true);
-  const [segar, setSegar] = useState(null);           // jam pembaruan terakhir
-  const [jarak, setJarak] = useState(1);              // interval analitik: 1 / 5 menit
+  const [jalan, setJalan] = useState(true);           // pembaruan otomatis (ringkasan & tabel)
+  const [segar, setSegar] = useState(() => Date.now());
+  const [galat, setGalat] = useState(false);
   const [kini, setKini] = useState(() => Date.now());
+  const [tabGrafik, setTabGrafik] = useState('lembap');
+  const [hal, setHal] = useState(null);               // halaman grafik; null = terbaru
 
   const daftarDesa = useMemo(() => desaList(nodes), [nodes]);
   const desa = daftarDesa.find((d) => d.name === selDesa) || null;
@@ -154,15 +181,14 @@ export default function DashboardSensor({ nodesAwal, latestAwal, logsAwal, desaU
           return salin;
         });
       }
-      setSegar(Date.now());
     } catch {}
   }, []);
   useEffect(() => {
-    if (!otomatis) return undefined;
-    const t = setInterval(ambil, 10000);
+    if (!jalan) return undefined;
+    const t = setInterval(() => { if (!document.hidden) ambil(); }, 10000);
     return () => clearInterval(t);
-  }, [otomatis, ambil]);
-  useEffect(() => { const t = setInterval(() => setKini(Date.now()), 30000); return () => clearInterval(t); }, []);
+  }, [jalan, ambil]);
+  useEffect(() => { const t = setInterval(() => setKini(Date.now()), 1000); return () => clearInterval(t); }, []);
 
   // riwayat status & prediksi titik terpilih: saat ganti titik, lalu tiap 60 detik
   useEffect(() => {
@@ -171,10 +197,11 @@ export default function DashboardSensor({ nodesAwal, latestAwal, logsAwal, desaU
     const muat = () => fetch(`/api/dashboard-sensor/riwayat?node_id=${encodeURIComponent(selNode)}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null)).then((d) => { if (!batal) setRiwayat(d?.rows || null); }).catch(() => {});
     setRiwayat(null);
+    setHal(null);
     muat();
-    const t = otomatis ? setInterval(muat, 60000) : null;
+    const t = jalan ? setInterval(muat, 60000) : null;
     return () => { batal = true; if (t) clearInterval(t); };
-  }, [selNode, otomatis]);
+  }, [selNode, jalan]);
 
   // ---------- data titik terpilih ----------
   const n = nodes.find((x) => sameId(x.id, selNode));
@@ -189,138 +216,83 @@ export default function DashboardSensor({ nodesAwal, latestAwal, logsAwal, desaU
   const [kHujan, wHujan] = kategoriHujan(hujan);
   const p = battPct(row), v = battVolt(row), lv = pwrLevel(p);
   const tren = useMemo(() => trenTegangan(row, nodeLogs), [row, nodeLogs]);
+  const lembapKet = (x) => (x === null ? '' : x > 75 ? 'Hampir jenuh' : x > 55 ? 'Basah' : 'Normal');
+  const lembapKelas = (x) => (x > 75 ? 'text-rose-600' : x > 55 ? 'text-amber-600' : 'text-emerald-600');
 
-  // data analitik: dari riwayat server, cadangannya riwayat yang sudah ada di halaman
+  // data analitik: dari riwayat server, cadangannya riwayat yang sudah ada di halaman.
+  // forecast_status tidak diisi dengan status kalau kosong: prediksi yang tidak ada ditampilkan "Belum ada".
   const analitik = useMemo(() => (riwayat?.length ? riwayat : nodeLogs).map((d) => ({
     ...d,
-    status: String(d.status || 'AMAN').toUpperCase(),
-    forecast_status: String(d.forecast_status || d.status || 'AMAN').toUpperCase(),
+    status: d.status ? String(d.status).toUpperCase() : null,
+    forecast_status: d.forecast_status ? String(d.forecast_status).toUpperCase() : null,
   })), [riwayat, nodeLogs]);
-  const dataStatus = riwayat?.length ? riwayat : nodeLogs;
-  const terakhir = analitik[analitik.length - 1];
-
-  // ---------- grafik daya ----------
-  const cfgDaya = useMemo(() => {
-    const s = nodeLogs.slice(-100);
-    return { type: 'line', data: { labels: s.map((d) => fmtLabel(d.timestamp)), datasets: [
-      { label: 'Baterai (%)', data: s.map(battPct), borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.08)', fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2, yAxisID: 'y', spanGaps: true },
-      { label: 'Tegangan (V)', data: s.map(battVolt), borderColor: '#6366f1', borderDash: [5, 4], tension: 0.3, pointRadius: 0, borderWidth: 1.5, yAxisID: 'y1', spanGaps: true },
-    ] }, options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { position: 'top', align: 'end' } },
-      scales: { y: { min: 0, max: 100, grid: GRID, title: { display: true, text: '%' } },
-        y1: { position: 'right', suggestedMin: 3.3, suggestedMax: 4.2, grid: { display: false }, title: { display: true, text: 'V' } }, x: { grid: GRID } } } };
-  }, [nodeLogs]);
 
   // ---------- prediksi 1 jam ke depan ----------
+  // AI (laras-ai-baru) menulis 2 hasil per kotak 5 menit: status sekarang dan status 60 menit lagi.
   const pred = useMemo(() => {
-    const MIN = 60000;
-    const rows = analitik.map((d) => ({ t: wibMs(d.timestamp), st: d.status, fc: d.forecast_status, rf: d.rf_confidence })).filter((r) => r.t);
+    const rows = analitik.filter((d) => wibMs(d.timestamp));
     if (!rows.length) return null;
-    const akhir = rows[rows.length - 1], now = akhir.t;
-    const rel = (t) => (t - now) / MIN;
-    const tercatat = rows.filter((r) => r.t >= now - PRED_HISTORY_MIN * MIN && KATA[r.st]).map((r) => ({ x: rel(r.t), y: statusToNumber(r.st), st: r.st }));
-    const prediksi = rows.filter((r) => r.t > now - PRED_HORIZON_MIN * MIN && KATA[r.fc]).map((r) => ({ x: rel(r.t) + PRED_HORIZON_MIN, y: statusToNumber(r.fc), st: r.fc }));
-    if (KATA[akhir.st]) prediksi.unshift({ x: 0, y: statusToNumber(akhir.st), st: akhir.st });
-    const pada = (mnt) => {
-      let best = null;
-      prediksi.forEach((q) => { if (q.x > 0 && Math.abs(q.x - mnt) <= 10 && (!best || Math.abs(q.x - mnt) < Math.abs(best.x - mnt))) best = q; });
-      return best ? best.st : null;
-    };
-    const zona = {
-      id: 'zonaStatus',
-      beforeDatasetsDraw(chart) {
-        const { ctx, chartArea: a, scales: { y } } = chart;
-        [[1, 'rgba(16,185,129,0.10)'], [2, 'rgba(245,158,11,0.13)'], [3, 'rgba(244,63,94,0.12)']].forEach(([val, c]) => {
-          const top = y.getPixelForValue(val + 0.5), bot = y.getPixelForValue(val - 0.5);
-          ctx.fillStyle = c;
-          ctx.fillRect(a.left, Math.max(top, a.top), a.right - a.left, Math.min(bot, a.bottom) - Math.max(top, a.top));
-        });
-      },
-      afterDatasetsDraw(chart) {
-        const { ctx, chartArea: a, scales: { x } } = chart, px = x.getPixelForValue(0);
-        ctx.save();
-        ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
-        ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.font = '600 10px Inter, sans-serif'; ctx.textAlign = 'center';
-        const w = ctx.measureText('Sekarang').width + 10;
-        ctx.fillStyle = '#1f2937'; ctx.fillRect(px - w / 2, a.top, w, 15);
-        ctx.fillStyle = '#fff'; ctx.fillText('Sekarang', px, a.top + 11);
-        ctx.restore();
-      },
-    };
-    const config = {
-      type: 'line',
-      data: { datasets: [
-        { label: 'Tercatat', data: tercatat, stepped: 'before', borderColor: '#437118', borderWidth: 3, pointRadius: 0, pointHoverRadius: 5, pointBackgroundColor: '#437118' },
-        { label: 'Prediksi', data: prediksi, stepped: 'before', borderColor: '#a855f7', borderWidth: 3, borderDash: [7, 5], pointRadius: 0, pointHoverRadius: 5, pointBackgroundColor: '#a855f7' },
-      ] },
-      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'nearest', axis: 'x', intersect: false },
-        plugins: { legend: { display: false }, tooltip: { callbacks: {
-          title: (it) => (it.length ? hhmm(now + it[0].parsed.x * MIN) : ''),
-          label: (c) => ` ${c.dataset.label}: ${KATA[c.raw.st] || '—'}`,
-        } } },
-        scales: {
-          x: { type: 'linear', min: -PRED_HISTORY_MIN, max: PRED_HORIZON_MIN, grid: GRID, ticks: { stepSize: 15, callback: (val) => (val === 0 ? 'Sekarang' : hhmm(now + val * MIN)) } },
-          y: { min: 0.5, max: 3.5, grid: GRID, afterBuildTicks: statusTicks, ticks: { callback: labelStatus } },
-        } },
-      plugins: [zona],
-    };
-    return { now, langkah: [['Sekarang', now, akhir.st], ['30 menit lagi', now + 30 * MIN, pada(30)], ['60 menit lagi', now + 60 * MIN, pada(60)]], rf: akhir.rf, config };
+    const akhir = rows[rows.length - 1];
+    const t = wibMs(akhir.timestamp);
+    const kini = KATA[akhir.status] ? akhir.status : null;
+    const nanti = KATA[akhir.forecast_status] ? akhir.forecast_status : null;
+    const arah = !kini || !nanti ? null : RANK[nanti] > RANK[kini] ? 'naik' : RANK[nanti] < RANK[kini] ? 'turun' : 'tetap';
+    return { t, kini, nanti, arah };
   }, [analitik]);
 
-  // ---------- keyakinan model & proyeksi kelembapan ----------
-  const sampel = useMemo(() => sampleByInterval(analitik, jarak), [analitik, jarak]);
-  const proyeksi = useMemo(() => {
-    const LANGKAH = 5;
-    const hist = sampel.slice(-PAGE);
-    const nilai = projectMoisture(analitik, LANGKAH, jarak);
-    const tAkhir = hist.length ? wibMs(hist[hist.length - 1].timestamp) : Date.now();
-    const labelProj = Array.from({ length: LANGKAH }, (_, i) => fmtLabel(tAkhir + (i + 1) * jarak * 60000));
-    const hv = hist.map((d) => angka(d.soil_moisture) || 0);
-    return {
-      berikut: nilai[0],
-      config: { type: 'line', data: { labels: [...hist.map((d) => fmtLabel(d.timestamp)), ...labelProj], datasets: [
-        { ...garis('Kelembapan aktual (%)', [...hv, ...Array(LANGKAH).fill(null)], '#437118'), spanGaps: false },
-        { ...garis(`Proyeksi +${jarak} menit`, [...Array(Math.max(0, hv.length - 1)).fill(null), hv[hv.length - 1] ?? null, ...nilai], '#a99f45'),
-          borderDash: [5, 4], pointStyle: 'triangle', pointRadius: 4, spanGaps: false },
-      ] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: sumbuPersen, x: { grid: GRID } } } },
-    };
-  }, [sampel, analitik, jarak]);
+  // ---------- grafik riwayat (satu kartu, pilih lewat tab) ----------
+  const g = GRAFIK.find((x) => x.key === tabGrafik) || GRAFIK[0];
+  const dataGrafik = g.pakaiRiwayat && riwayat?.length ? riwayat : nodeLogs;
+  const totalHal = totalPage(dataGrafik);
+  const keHal = hal === null ? totalHal - 1 : Math.min(hal, totalHal - 1);
+  const cfgGrafik = useMemo(() => g.buat(pageSlice(dataGrafik, keHal)), [g, dataGrafik, keHal]);
 
-  const baris50 = useMemo(() => nodeLogs.slice(-50).reverse(), [nodeLogs]);
-  const fcAkhir = terakhir?.forecast_status;
-
-  const [kelasKartu, kelasTeks] = KARTU_STATUS[kunciStatus] || ['bg-slate-50 border-slate-400', 'text-slate-600'];
-  const kotakAngka = 'rounded-lg bg-slate-50 border border-slate-100 p-2.5';
-  const angkaBesar = 'font-mono text-[1.15rem] font-semibold text-slate-800';
-  const satuan = 'text-[11px] text-slate-400 ml-0.5';
+  const detikLalu = Math.max(0, Math.round((kini - segar) / 1000));
+  const live = !jalan ? ['bg-slate-400', 'Dijeda'] : galat ? ['bg-rose-500', 'Terputus'] : ['bg-emerald-500 animate-pulse', 'Langsung'];
+  const onSegar = useCallback((t) => setSegar(t), []);
+  const onGalat = useCallback((x) => setGalat(x), []);
 
   return (
-    <div id="dashboard-page">
-      <main className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5">
-        {/* Judul */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <h1 className="text-[1.3rem] font-bold text-deep-900 leading-tight">
-            {!desa ? 'Belum ada titik pantau' : desa.name === 'Lainnya' ? 'Titik tanpa desa' : `Desa ${desa.name}`}{' '}
-            <span className="text-[13px] font-medium text-deep-500">Kec. Pacet, Kab. Mojokerto</span>
-          </h1>
-          <Link href={urlPeta} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-air-300 hover:bg-air-100 text-[12.5px] font-semibold text-teal-700">
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>Pemantauan &amp; evakuasi (tampilan warga)
-          </Link>
-        </div>
+    <div id="dashboard-page" className="bg-cream-50/40">
+      <main className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 space-y-4">
+        {/* ============ 1. Judul + pembaruan ============ */}
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-teal-700">Dashboard Sensor</p>
+            <h1 className="text-[1.35rem] font-bold text-deep-900 leading-tight">
+              {!desa ? 'Belum ada titik pantau' : desa.name === 'Lainnya' ? 'Titik tanpa desa' : `Desa ${desa.name}`}{' '}
+              <span className="text-[13px] font-medium text-deep-500">Kec. Pacet, Kab. Mojokerto</span>
+            </h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+            <span className="inline-flex items-center gap-2 font-semibold text-deep-700" aria-live="polite">
+              <span className={`w-2.5 h-2.5 rounded-full ${live[0]}`} aria-hidden="true" />{live[1]}
+              <span className="font-normal text-deep-400">· data {detikLalu <= 3 ? 'baru saja' : `${detikLalu} dtk lalu`}</span>
+            </span>
+            <button type="button" onClick={() => setJalan((x) => !x)} aria-pressed={!jalan}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-air-300 bg-white hover:bg-air-100 font-semibold text-deep-700">
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{jalan ? 'pause' : 'play_arrow'}</span>{jalan ? 'Jeda' : 'Lanjut'}
+            </button>
+            <span className="hidden sm:block w-px h-5 bg-air-300" aria-hidden="true" />
+            <a href="https://www.bmkg.go.id/cuaca/prakiraan-cuaca/35" target="_blank" rel="noopener"
+              className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline">
+              <img src="/images/logo bmkg.png" alt="" className="w-3.5 h-4 object-contain" />Cuaca BMKG
+              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+            </a>
+            <Link href={urlPeta} className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline">
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>Peta warga
+            </Link>
+          </div>
+        </header>
 
-        {/* Pilih desa: tiap tombol menampilkan status desa (titik terparah yang datanya masih segar) */}
-        <div className="lv-card px-3 py-2 mb-4 flex items-center gap-3">
-          <span className="hidden sm:inline-flex items-center gap-1 text-[12px] font-semibold text-deep-500 shrink-0">
-            <span className="material-symbols-outlined text-[17px]" aria-hidden="true">location_on</span>Pilih desa
-          </span>
-          <div className="no-scrollbar flex-1 min-w-0 overflow-x-auto flex gap-2" role="tablist" aria-label="Pilih desa">
+        {/* ============ 2. Pilih desa & titik ============ */}
+        <div className="space-y-2">
+          <div className="no-scrollbar overflow-x-auto flex gap-2" role="tablist" aria-label="Pilih desa">
             {daftarDesa.length ? daftarDesa.map((d) => {
               const on = d.name === selDesa, ui = ST_UI[d.status];
               return (
                 <button key={d.name} type="button" role="tab" aria-selected={on} onClick={() => pilihDesa(d.name)}
-                  className={`shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[12.5px] font-semibold transition ${on ? 'bg-teal-500 border-teal-500 text-white' : 'bg-white border-air-300 text-deep-700 hover:border-teal-500'}`}>
+                  className={`shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[12.5px] font-semibold transition ${on ? 'bg-teal-500 border-teal-500 text-white' : 'bg-white border-air-300 text-deep-700 hover:border-teal-500'}`}>
                   <span className={`w-2.5 h-2.5 rounded-full ${ui[1]}${on ? ' ring-2 ring-white' : ''}`} aria-hidden="true" />
                   {d.name === 'Lainnya' ? 'Tanpa desa' : d.name}
                   <span className={`font-normal ${on ? 'text-teal-50' : 'text-deep-400'}`}>{ui[0]} · {d.nodes.length} titik</span>
@@ -328,270 +300,134 @@ export default function DashboardSensor({ nodesAwal, latestAwal, logsAwal, desaU
               );
             }) : <span className="text-[12.5px] text-deep-500 py-1">Belum ada titik pantau terdaftar.</span>}
           </div>
+          {desa && desa.nodes.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Pilih titik pantau">
+              <span className="text-[12px] text-slate-500 mr-1">Titik:</span>
+              {desa.nodes.map((x) => {
+                const on = sameId(x.id, selNode), ui = ST_UI[nodeState(x)];
+                return (
+                  <button key={x.id} type="button" role="tab" aria-selected={on} title={nodeName(x)} onClick={() => setSelNode(x.id)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[12px] font-semibold transition ${on ? 'bg-deep-900 border-deep-900 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'}`}>
+                    <span className={`w-2 h-2 rounded-full ${ui[1]}`} aria-hidden="true" />{x.node_code || nodeName(x)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-8 space-y-4 min-w-0">
-            {/* Pilih titik di desa terpilih */}
-            <div className="flex items-center gap-2">
-              <span className="text-[12px] font-semibold text-slate-500 shrink-0">Titik pantau</span>
-              <div className="flex-1 min-w-0 flex flex-wrap gap-1.5" role="tablist" aria-label="Pilih titik pantau">
-                {(desa ? desa.nodes : []).map((x) => {
-                  const on = sameId(x.id, selNode), ui = ST_UI[nodeState(x)], b = battPct(latest[x.id]);
-                  return (
-                    <button key={x.id} type="button" role="tab" aria-selected={on} title={nodeName(x)} onClick={() => setSelNode(x.id)}
-                      className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[12px] font-semibold transition ${on ? 'bg-deep-900 border-deep-900 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'}`}>
-                      <span className={`w-2 h-2 rounded-full ${ui[1]}`} aria-hidden="true" />{x.node_code || nodeName(x)}
-                      {b !== null && <span className={`font-normal ${on ? 'text-slate-300' : b < 20 ? 'text-rose-600' : 'text-slate-400'}`}>· {b}%</span>}
-                    </button>
-                  );
-                })}
+        {/* ============ 3. Ringkasan titik (satu kartu) ============ */}
+        <section className={`lv-card border-l-4 ${TEPI[kunciStatus] || 'border-l-slate-300'}`} aria-label="Ringkasan titik">
+          <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className={`px-3 py-1 rounded-md text-[13px] font-extrabold tracking-wide ${kelasBlok.replace('bg-white/10 text-white', 'bg-slate-100 text-slate-600')}`}>{labelBlok}</span>
+              <div className="min-w-0">
+                <p className="text-[14px] font-bold text-deep-900 truncate">{n ? `${n.node_code || ''} · ${nodeName(n)}` : '—'}</p>
+                <p className="text-[12px] text-slate-500">Data terakhir <span className="font-mono text-slate-700">{row?.timestamp || '—'}</span>{tRow ? ` · ${lalu(tRow, kini)}` : ''}</p>
               </div>
             </div>
-
-            {/* Status titik */}
-            <div className={`transition-all duration-300 rounded-xl border-l-4 border p-4 flex flex-wrap items-center justify-between gap-3 ${kelasKartu}`}>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Status titik <span className="font-mono normal-case tracking-normal text-slate-600">{n ? `· ${n.node_code || ''}` : ''}</span></p>
-                <p className={`text-[1.15rem] font-extrabold tracking-tight ${kelasTeks}`}>{labelBlok}</p>
-                {n && <p className="text-[12px] text-slate-500">{nodeName(n)}</p>}
-              </div>
-              <div className="text-right">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Data terakhir</p>
-                <p className="font-mono text-[12.5px] font-semibold text-slate-700">{row?.timestamp || '—'}</p>
-                {tRow && <p className="text-[11px] text-slate-500">{lalu(tRow, kini)}</p>}
-              </div>
-            </div>
-
             {kunciStatus === 'BAHAYA' && (
-              <div className="flex items-start gap-2 bg-rose-50 border border-rose-200 rounded-xl p-3">
-                <span className="material-symbols-outlined text-[18px] text-rose-600" aria-hidden="true">groups</span>
-                <p className="text-[12px] text-rose-700 leading-relaxed"><strong>Notifikasi sudah dikirim ke kader untuk dicek di lapangan.</strong> Peringatan disebarkan ke warga setelah dikonfirmasi kader.</p>
-              </div>
+              <p className="flex items-center gap-1.5 text-[12px] text-rose-700">
+                <span className="material-symbols-outlined text-[17px]" aria-hidden="true">groups</span>
+                Kader sudah diberi tahu untuk cek lapangan; warga diberi peringatan setelah dikonfirmasi.
+              </p>
             )}
-
-            {/* Bacaan sensor terbaru */}
-            <section className="lv-card p-4">
-              <h3 className="lv-label">Bacaan sensor terbaru</h3>
-              <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                <div className={kotakAngka}>
-                  <p className="text-[11px] text-slate-500">Kelembapan dangkal</p>
-                  <p className={angkaBesar}>{fx(m ?? 0, 1)}<span className={satuan}>%</span></p>
-                  <div className="w-full bg-slate-200/70 rounded-full h-1.5 mt-1"><div className={`h-1.5 rounded-full transition-all duration-300 ${warnaLembap(m ?? 0, 'bg-blue-500')}`} style={{ width: `${Math.min(100, Math.max(0, m ?? 0))}%` }} /></div>
-                </div>
-                <div className={kotakAngka}>
-                  <p className="text-[11px] text-slate-500">Kelembapan dalam</p>
-                  <p className={angkaBesar}>{fx(md ?? 0, 1)}<span className={satuan}>%</span></p>
-                  <div className="w-full bg-slate-200/70 rounded-full h-1.5 mt-1"><div className={`h-1.5 rounded-full transition-all duration-300 ${warnaLembap(md ?? 0, 'bg-emerald-500')}`} style={{ width: `${Math.min(100, Math.max(0, md ?? 0))}%` }} /></div>
-                </div>
-                <div className={kotakAngka}>
-                  <p className="text-[11px] text-slate-500">Curah hujan</p>
-                  <p className="font-mono text-[1.15rem] font-semibold text-sky-700">{hujan.toFixed(1)}<span className={satuan}>mm/jam</span></p>
-                  <p className={`text-[11.5px] font-semibold ${wHujan}`}>{kHujan}</p>
-                </div>
-                <div className={kotakAngka}>
-                  <p className="text-[11px] text-slate-500">Pitch</p>
-                  <p className={angkaBesar}>{fx(row?.pitch ?? 0, 2)}<span className={satuan}>°</span></p>
-                </div>
-                <div className={kotakAngka}>
-                  <p className="text-[11px] text-slate-500">Roll</p>
-                  <p className={angkaBesar}>{fx(row?.roll ?? 0, 2)}<span className={satuan}>°</span></p>
-                </div>
-                <div className={kotakAngka}>
-                  <p className="text-[11px] text-slate-500" title="Selisih percepatan terhadap 1 g pada bacaan terakhir. Node diam = mendekati 0.">Guncangan</p>
-                  <p className={angkaBesar}>{fx(row?.vibration, 3)}<span className={satuan}>g</span></p>
-                </div>
-              </div>
-              <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {[['Akselerometer', ['accel_x', 'accel_y', 'accel_z']], ['Giroskop', ['gyro_x', 'gyro_y', 'gyro_z']]].map(([judul, kol]) => (
-                  <div key={judul} className={kotakAngka}>
-                    <p className="text-[11px] text-slate-500">{judul} <span className="text-slate-400">(nilai mentah sensor)</span></p>
-                    <div className="mt-1 grid grid-cols-3 gap-1.5 text-center font-mono">
-                      {kol.map((k, i) => (
-                        <div key={k} className="rounded-md bg-white border border-slate-100 py-1">
-                          <span className="block text-[10px] font-bold text-slate-400">{'XYZ'[i]}</span>
-                          <span className="text-[12px] font-semibold text-slate-700">{fx(row?.[k] ?? 0, 1)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Daya node (INA219) */}
-            <section className="lv-card p-4">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="lv-label">Daya node</h3>
-                <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${lv[1]}`}>{lv[0]}</span>
-              </div>
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-3">
-                <div className="grid grid-cols-3 sm:grid-cols-1 gap-2.5">
-                  <div className={kotakAngka}>
-                    <p className="text-[11px] text-slate-500">Sisa baterai</p>
-                    <p className={angkaBesar}>{p ?? '–'}<span className={satuan}>%</span></p>
-                    <div className="w-full bg-slate-200/70 rounded-full h-1.5 mt-1"><div className={`h-1.5 rounded-full transition-all duration-300 ${lv[3]}`} style={{ width: `${p === null ? 0 : Math.min(100, Math.max(0, p))}%` }} /></div>
-                  </div>
-                  <div className={kotakAngka}>
-                    <p className="text-[11px] text-slate-500">Tegangan</p>
-                    <p className={angkaBesar}>{v === null ? '–' : v.toFixed(2)}<span className={satuan}>V</span></p>
-                  </div>
-                  <div className={kotakAngka}>
-                    <p className="text-[11px] text-slate-500">Perubahan tegangan</p>
-                    <p className={angkaBesar}>{tren.teks}</p>
-                    <p className={`text-[11.5px] font-semibold ${tren.kelas}`}>{tren.ket}</p>
-                  </div>
-                </div>
-                <Grafik config={cfgDaya} tinggi={230} label="Grafik baterai dan tegangan node" />
-              </div>
-              <Bantuan>Diukur sensor INA219 di node. Di bawah 20% node bisa mati, cek panel surya atau ganti baterai. Tegangan naik terus biasanya berarti sedang diisi.</Bantuan>
-            </section>
-
-            {/* Grafik riwayat */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Riwayat key={`a${selNode}`} judul="Riwayat kelembapan dangkal" data={nodeLogs} buat={buatLembap}
-                bantuan="Kebasahan tanah atas (±25 cm). Di atas 55% basah, di atas 75% hampir jenuh. ← → untuk data sebelumnya." />
-              <Riwayat key={`b${selNode}`} judul="Riwayat kelembapan dalam" data={nodeLogs} buat={buatDalam}
-                bantuan="Kebasahan tanah dalam (±75 cm), berubah lebih lambat. Ikut naik = air sudah meresap jauh, waspadai." />
-              <Riwayat key={`c${selNode}`} judul="Riwayat akselerometer" data={nodeLogs} buat={buatAksel}
-                bantuan="Sensor gerak sumbu X, Y, Z. Diam = garis datar (Z tinggi karena gravitasi). Lonjakan = tiang terguncang atau bergeser." />
-              <Riwayat key={`d${selNode}`} judul="Riwayat status lereng" data={dataStatus} buat={buatStatus}
-                bantuan="Status tiap data. Naik = memburuk, turun = membaik." />
-            </div>
-
-            {/* Analitik prediktif */}
-            <section className="lv-card p-4 border-purple-100">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 className="lv-label" style={{ color: '#6b21a8' }}>Analitik prediktif</h3>
-                  <p className="text-[11.5px] text-slate-500">Prakiraan status jendela berikutnya dari model RF + LSTM.</p>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-semibold text-purple-500">Interval</span>
-                  {[1, 5].map((x) => (
-                    <button key={x} type="button" aria-pressed={jarak === x} onClick={() => setJarak(x)}
-                      className={`px-2.5 py-1 text-[11.5px] font-bold rounded-md transition-all ${jarak === x ? 'bg-purple-600 text-white' : 'bg-white border border-purple-200 text-purple-600 hover:bg-purple-50'}`}>{x} Menit</button>
-                  ))}
-                </div>
-              </div>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {[
-                  ['Prakiraan berikutnya', fcAkhir || '—', fcAkhir === 'BAHAYA' ? 'text-rose-700' : fcAkhir === 'WASPADA' ? 'text-yellow-700' : 'text-emerald-700'],
-                  ['Keyakinan RF', terakhir?.rf_confidence != null ? `${Number(terakhir.rf_confidence).toFixed(1)}%` : '—', 'text-indigo-700'],
-                  ['Keyakinan LSTM', terakhir?.lstm_confidence != null ? `${Number(terakhir.lstm_confidence).toFixed(1)}%` : '—', 'text-indigo-700'],
-                ].map(([l, val, w]) => (
-                  <span key={l} className="flex items-center gap-1.5 bg-purple-50 rounded-full px-2.5 py-0.5 border border-purple-100">
-                    <span className="text-[10.5px] font-semibold text-purple-500">{l}</span><span className={`text-[10px] font-black font-mono ${w}`}>{val}</span>
-                  </span>
-                ))}
-              </div>
-            </section>
-
-            {/* Prediksi status 1 jam ke depan */}
-            <section className="lv-card p-3.5">
-              <div className="flex flex-wrap justify-between items-baseline gap-2">
-                <h3 className="text-[12.5px] font-semibold text-slate-700">Prediksi status 1 jam ke depan</h3>
-                <p className="text-[11px] text-slate-500">{pred?.rf != null ? `Keyakinan model terbaru ${Number(pred.rf).toFixed(0)}%` : ''}</p>
-              </div>
-              {!pred ? (
-                <p className="mt-2.5 text-[12px] text-slate-500">{riwayat === null && selNode !== null ? 'Memuat riwayat prediksi…' : 'Belum ada data prediksi untuk titik ini.'}</p>
-              ) : (
-                <>
-                  <div className="mt-2.5 grid grid-cols-3 gap-2">
-                    {pred.langkah.map(([label, t, st]) => (
-                      <div key={label} className={`rounded-lg border px-2.5 py-2 ${PRED_BOX[st] || 'bg-slate-50 border-slate-200'}`}>
-                        <p className="text-[10.5px] text-slate-500">{label} · {hhmm(t)}</p>
-                        <p className={`text-[14px] font-bold ${PRED_TEXT[st] || 'text-slate-400'}`}>{KATA[st] || 'Belum ada'}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-3"><Grafik config={pred.config} tinggi={200} label="Grafik status tercatat dan prediksi" /></div>
-                </>
-              )}
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] font-semibold text-slate-500">
-                <span className="flex items-center gap-1"><span className="inline-block w-5 border-t-[3px] border-teal-600" />Status tercatat</span>
-                <span className="flex items-center gap-1"><span className="inline-block w-5 border-t-[3px] border-dashed border-purple-500" />Prediksi model</span>
-                <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-emerald-100 border border-emerald-200" />Zona Aman</span>
-                <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-amber-100 border border-amber-200" />Zona Waspada</span>
-                <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-rose-100 border border-rose-200" />Zona Bahaya</span>
-              </div>
-              <Bantuan>Hijau = status 1 jam terakhir, ungu putus-putus = prediksi 1 jam ke depan, dipisah garis <b>Sekarang</b>. Ungu masuk zona kuning/merah = diperkirakan memburuk.</Bantuan>
-            </section>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Riwayat key={`e${selNode}${jarak}`} judul="Tingkat keyakinan model" sub="RF dan LSTM per waktu" data={sampel} buat={buatYakin}
-                bantuan="Keyakinan model (0–100%). Di atas 80% bisa dipegang; di bawah 60% cek data sensor dan lapangan." />
-              <section className="lv-card p-3.5">
-                <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
-                  <div>
-                    <h3 className="text-[12.5px] font-semibold text-slate-700">Proyeksi kelembapan</h3>
-                    <p className="text-[10.5px] text-slate-400">Rata-rata bergerak, {jarak} menit ke depan</p>
-                  </div>
-                  <p className="text-[11px] text-slate-500">Proyeksi berikutnya: <span className="font-mono text-[13px] font-black text-purple-700">{proyeksi.berikut != null ? proyeksi.berikut.toFixed(1) : '—'}</span> %</p>
-                </div>
-                <Grafik config={proyeksi.config} tinggi={150} label="Grafik proyeksi kelembapan" />
-                <Bantuan>Garis penuh = kelembapan tercatat, putus-putus = proyeksi sederhana dari tren terakhir (bukan AI). Interval 1/5 menit mengatur jarak titik.</Bantuan>
-              </section>
-            </div>
           </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-x divide-y lg:divide-y-0 divide-slate-100">
+            <Angka judul="Lembap dangkal" nilai={fx(m, 1)} satuan="%" ket={lembapKet(m)} kelasKet={lembapKelas(m)} />
+            <Angka judul="Lembap dalam" nilai={fx(md, 1)} satuan="%" ket={lembapKet(md)} kelasKet={lembapKelas(md)} />
+            <Angka judul="Hujan 1 jam" nilai={hujan.toFixed(1)} satuan="mm" ket={kHujan} kelasKet={wHujan} />
+            <Angka judul="Kemiringan (pitch / roll)" nilai={`${fx(row?.pitch, 1)} / ${fx(row?.roll, 1)}`} satuan="°" ket={`Guncangan ${fx(row?.vibration, 3)} g`} />
+            <Angka judul="Baterai" nilai={p ?? '–'} satuan={`% · ${v === null ? '–' : v.toFixed(2)} V`} ket={`${lv[0]} · ${tren.ket}`} kelasKet={p !== null && p < 20 ? 'text-rose-600' : tren.kelas} />
+          </div>
+        </section>
 
-          {/* ================= KOLOM SAMPING ================= */}
-          <aside className="lg:col-span-4 space-y-4">
-            <a href="https://www.bmkg.go.id/cuaca/prakiraan-cuaca/35" target="_blank" rel="noopener" aria-label="Info cuaca prakiraan terkini BMKG (buka situs BMKG di tab baru)"
-              className="group flex items-center gap-2.5 rounded-lg border border-air-300 bg-white hover:border-teal-500 hover:bg-air-50 px-3 py-2 transition">
-              <img src="/images/logo bmkg.png" alt="" className="w-4 h-5 object-contain shrink-0" />
-              <span className="flex-1 text-[12.5px] font-semibold text-deep-800 group-hover:text-teal-700">Info cuaca prakiraan terkini BMKG</span>
-              <span className="material-symbols-outlined text-[16px] text-deep-400 group-hover:text-teal-600" aria-hidden="true">open_in_new</span>
-            </a>
+        {/* ============ 4. Prediksi + grafik riwayat ============ */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <section className="lv-card p-4 flex flex-col">
+            <h2 className="lv-label">Prediksi 1 jam ke depan</h2>
+            {!pred ? (
+              <p className="mt-3 text-[12.5px] text-slate-500">{riwayat === null && selNode !== null ? 'Memuat prediksi…' : 'Belum ada data prediksi untuk titik ini.'}</p>
+            ) : (
+              <>
+                {/* Sekarang -> 60 menit lagi */}
+                <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-stretch gap-2">
+                  <div className="rounded-lg border border-slate-200 px-3 py-2.5">
+                    <p className="text-[11.5px] text-slate-500">Sekarang · {hhmm(pred.t)}</p>
+                    <p className={`mt-0.5 flex items-center gap-2 text-[1.2rem] font-bold ${TEKS[pred.kini] || 'text-slate-400'}`}>
+                      <span className={`shrink-0 w-3 h-3 rounded-full ${TITIK[pred.kini] || 'bg-slate-300'}`} aria-hidden="true" />{KATA[pred.kini] || 'Belum ada'}
+                    </p>
+                  </div>
+                  <span className="self-center material-symbols-outlined text-[22px] text-slate-400" aria-hidden="true">arrow_forward</span>
+                  <div className={`rounded-lg border px-3 py-2.5 ${BLOK_PRED[pred.nanti] || 'border-slate-200'}`}>
+                    <p className="text-[11.5px] text-slate-500">60 menit lagi · ±{hhmm(pred.t + 3600000)}</p>
+                    <p className={`mt-0.5 flex items-center gap-2 text-[1.2rem] font-bold ${TEKS[pred.nanti] || 'text-slate-400'}`}>
+                      <span className={`shrink-0 w-3 h-3 rounded-full ${TITIK[pred.nanti] || 'bg-slate-300'}`} aria-hidden="true" />{KATA[pred.nanti] || 'Belum ada'}
+                    </p>
+                  </div>
+                </div>
 
-            <section className="lv-card p-3.5">
-              <div className="flex items-center justify-between">
-                <h3 className="lv-label">Pembaruan otomatis</h3>
-                <button type="button" onClick={() => setOtomatis((x) => !x)} aria-pressed={otomatis}
-                  className={`px-2.5 py-1 text-[11.5px] font-bold rounded-md transition-colors ${otomatis ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>
-                  {otomatis ? '● Aktif' : '○ Nonaktif'}
+                {/* Kesimpulan dalam satu kalimat */}
+                {(kunciStatus === 'OFFLINE' || kunciStatus === 'NODATA') ? (
+                  <p className="mt-3 flex items-start gap-2 text-[13px] font-semibold text-slate-500">
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+                    Ini prediksi terakhir sebelum titik berhenti mengirim data (data {hhmm(pred.t)}).
+                  </p>
+                ) : pred.arah && (
+                  <p className={`mt-3 flex items-start gap-2 text-[13px] font-semibold ${pred.arah === 'naik' ? 'text-rose-700' : pred.arah === 'turun' ? 'text-emerald-700' : 'text-deep-700'}`}>
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{pred.arah === 'naik' ? 'trending_up' : pred.arah === 'turun' ? 'trending_down' : 'trending_flat'}</span>
+                    {pred.arah === 'naik' ? `Diperkirakan memburuk: ${KATA[pred.kini]} → ${KATA[pred.nanti]} dalam 1 jam.`
+                      : pred.arah === 'turun' ? `Diperkirakan membaik: ${KATA[pred.kini]} → ${KATA[pred.nanti]} dalam 1 jam.`
+                        : `Diperkirakan tetap ${KATA[pred.kini]} sampai 1 jam ke depan.`}
+                  </p>
+                )}
+
+                {/* Arahan untuk kader: langkah berurutan sesuai status */}
+                <div className="mt-3 pt-3 border-t border-slate-100">
+                  <p className="text-[12px] font-bold text-deep-900">Yang perlu dilakukan kader</p>
+                  <ol className="mt-2 grid gap-2 sm:grid-flow-col sm:auto-cols-fr">
+                    {arahanKader(kunciStatus, pred.kini, pred.nanti).map(([judul, ket], i, semua) => (
+                      <li key={judul} className="relative flex sm:flex-col gap-2.5 sm:gap-1.5">
+                        <div className="flex sm:items-center items-start gap-1">
+                          <span className={`shrink-0 w-6 h-6 rounded-full grid place-items-center text-[12px] font-bold text-white ${TITIK[kunciStatus === 'OFFLINE' || kunciStatus === 'NODATA' ? '' : pred.kini] || 'bg-slate-400'}`}>{i + 1}</span>
+                          {i < semua.length - 1 && <span className="hidden sm:block flex-1 h-px bg-slate-200" aria-hidden="true" />}
+                        </div>
+                        <div className="min-w-0 sm:pr-2">
+                          <p className="text-[13px] font-bold text-deep-900">{judul}</p>
+                          <p className="text-[11.5px] text-slate-500 leading-snug">{ket}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </>
+            )}
+          </section>
+
+          <section className="lv-card p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="lv-label">Riwayat</h2>
+              <div className="flex items-center gap-1">
+                <button type="button" className="lv-nav" disabled={keHal <= 0} onClick={() => setHal(keHal - 1)} aria-label="Data sebelumnya">&#8592;</button>
+                <span className="text-[11px] text-slate-400 font-mono min-w-[52px] text-center">{keHal + 1} / {totalHal}</span>
+                <button type="button" className="lv-nav" disabled={keHal >= totalHal - 1} onClick={() => setHal(keHal + 1 >= totalHal - 1 ? null : keHal + 1)} aria-label="Data berikutnya">&#8594;</button>
+              </div>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1 border-b border-slate-100" role="tablist" aria-label="Pilih grafik">
+              {GRAFIK.map((x) => (
+                <button key={x.key} type="button" role="tab" aria-selected={tabGrafik === x.key} onClick={() => { setTabGrafik(x.key); setHal(null); }}
+                  className={`-mb-px px-2.5 py-1.5 text-[12.5px] font-semibold border-b-2 transition ${tabGrafik === x.key ? 'border-teal-500 text-teal-700' : 'border-transparent text-slate-500 hover:text-deep-800'}`}>
+                  {x.judul}
                 </button>
-              </div>
-              <p className="mt-1.5 text-[12px] text-slate-500">Data sensor diperbarui tiap 10 detik. Terakhir: <span className="font-mono text-slate-700">{segar ? hhmmss(segar) : '—'}</span></p>
-            </section>
-
-            <section className="lv-card overflow-hidden">
-              <div className="px-3.5 py-2.5 border-b border-slate-100">
-                <h3 className="lv-label">Riwayat data titik ini (50 terbaru)</h3>
-              </div>
-              <div className="overflow-x-auto max-h-80 overflow-y-auto">
-                <table className="w-full text-[11.5px]">
-                  <thead className="bg-slate-50 sticky top-0">
-                    <tr className="text-slate-500">
-                      <th className="text-left px-3 py-2 font-semibold">Waktu</th>
-                      <th className="text-right px-2 py-2 font-semibold">Lembap %</th>
-                      <th className="text-right px-2 py-2 font-semibold">Guncangan (g)</th>
-                      <th className="text-right px-2 py-2 font-semibold">Baterai %</th>
-                      <th className="text-center px-2 py-2 font-semibold">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-50">
-                    {baris50.length ? baris50.map((l) => {
-                      const ls = String(l.status || 'UNKNOWN').toUpperCase(), b = battPct(l);
-                      const pill = ls === 'BAHAYA' ? 'bg-rose-100 text-rose-700' : ls === 'WASPADA' ? 'bg-yellow-100 text-yellow-700' : ls === 'AMAN' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500';
-                      return (
-                        <tr key={l.id} className="hover:bg-slate-50/50">
-                          <td className="px-3 py-1.5 font-mono text-slate-500 text-[10.5px] whitespace-nowrap">{fmtLabel(l.timestamp)}</td>
-                          <td className="px-2 py-1.5 text-right font-mono text-slate-700">{(angka(l.soil_moisture) || 0).toFixed(1)}</td>
-                          <td className="px-2 py-1.5 text-right font-mono text-slate-700">{(angka(l.vibration) || 0).toFixed(3)}</td>
-                          <td className={`px-2 py-1.5 text-right font-mono ${pwrLevel(b)[2]}`}>{b ?? '–'}</td>
-                          <td className="px-2 py-1.5 text-center"><span className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold ${pill}`}>{ls}</span></td>
-                        </tr>
-                      );
-                    }) : (
-                      <tr><td colSpan={5} className="px-3 py-6 text-center text-slate-400">Belum ada data dari titik ini.</td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </aside>
+              ))}
+            </div>
+            <div className="mt-3"><Grafik config={cfgGrafik} tinggi={210} label={`Grafik riwayat ${g.judul}`} /></div>
+            <p className="mt-2 text-[11.5px] text-slate-500 leading-relaxed">{g.bantuan}</p>
+          </section>
         </div>
+
+        {/* ============ 5. Data lengkap ============ */}
+        <TabelDataSensor nodeTerpilih={selNode} kodeTerpilih={n?.node_code} jalan={jalan} onSegar={onSegar} onGalat={onGalat} />
       </main>
     </div>
   );

@@ -14,7 +14,8 @@ function muatChart() {
     Chart.defaults.scale.ticks.maxRotation = 0;       // label waktu mendatar
     Chart.defaults.scale.ticks.autoSkipPadding = 18;
     Chart.defaults.plugins.legend.labels.boxWidth = 10;
-    Chart.defaults.animation = { duration: 250 };
+    // Tanpa animasi: data realtime, dan animasi yang error saat grafik diganti cepat bisa menghentikan semua grafik.
+    Chart.defaults.animation = false;
     return Chart;
   });
   return siap;

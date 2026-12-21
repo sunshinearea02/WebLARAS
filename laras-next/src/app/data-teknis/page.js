@@ -1,5 +1,6 @@
 /**
  * Dashboard Sensor (khusus admin & kader). Pindahan DashboardController@teknis + data-teknis.blade.php.
+ * Isinya: ringkasan titik, prediksi, grafik riwayat, dan tabel data lengkap (dulu /data-sensor).
  * Belum login -> diarahkan ke /login lalu kembali ke sini.
  */
 import { Suspense } from 'react';

@@ -18,7 +18,7 @@ const MENU = [
 ];
 /** Menu tambahan untuk admin & kader yang sudah login. */
 /** Menu admin & kader (sama dengan Laravel): Edukasi diganti Data Lanskap & Dashboard Sensor. */
-const MENU_PETUGAS = [['lanskap', 'Data Lanskap', '/lanskap'], ['teknis', 'Dashboard Sensor', '/data-teknis'], ['datasensor', 'Data Sensor', '/data-sensor']];
+const MENU_PETUGAS = [['lanskap', 'Data Lanskap', '/lanskap'], ['teknis', 'Dashboard Sensor', '/data-teknis']];
 /** Menu di dropdown profil (klik nama petugas). Kelola Petugas khusus admin. */
 const MENU_PROFIL = [
   ['kontakwa', 'Kelola Warga', '/kontak-warga', 'contacts', 'Nomor WA penerima peringatan'],
@@ -33,7 +33,6 @@ function activeKey(path) {
   if (path.startsWith('/check-in')) return 'checkin';
   if (path.startsWith('/login') || path.startsWith('/daftar')) return 'login';
   if (path.startsWith('/data-teknis')) return 'teknis';
-  if (path.startsWith('/data-sensor')) return 'datasensor';
   if (path.startsWith('/lanskap')) return 'lanskap';
   if (path.startsWith('/petugas')) return 'petugas';
   if (path.startsWith('/kontak-warga')) return 'kontakwa';
@@ -77,12 +76,6 @@ export default function Navbar() {
     return () => { batal = true; };
   }, [path]);
 
-  // Menu petugas lebih banyak: menu atas baru muat mulai 1280 px (lihat --tinggi-header di globals.css)
-  useEffect(() => {
-    if (petugas) document.documentElement.dataset.petugas = '1';
-    else delete document.documentElement.dataset.petugas;
-  }, [petugas]);
-
   // Menu HP: geser baris menu supaya menu aktif terlihat
   useEffect(() => {
     const pill = pillRow.current?.querySelector('.nav-pill.is-active');
@@ -103,7 +96,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <nav className={`hidden ${petugas ? 'xl:flex gap-5' : 'lg:flex gap-4 xl:gap-6'} items-center self-stretch`} aria-label="Menu utama">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 self-stretch" aria-label="Menu utama">
             {menu.map(([key, label, href]) => (
               <MenuLink key={key} href={href} className={`nav-link ${active === key ? 'is-active' : ''}`}>{label}</MenuLink>
             ))}
@@ -152,7 +145,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      <nav className={`${petugas ? 'xl:hidden' : 'lg:hidden'} border-b border-white/10 bg-deep-900`} aria-label="Menu utama">
+      <nav className="lg:hidden border-b border-white/10 bg-deep-900" aria-label="Menu utama">
         <div ref={pillRow} className="no-scrollbar overflow-x-auto px-4 py-2 flex gap-2">
           {menu.map(([key, label, href]) => (
             <MenuLink key={key} href={href} className={`nav-pill ${active === key ? 'is-active' : ''}`}>{label}</MenuLink>

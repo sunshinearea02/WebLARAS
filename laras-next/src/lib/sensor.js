@@ -245,7 +245,7 @@ export async function terbaruDenganHujan() {
 }
 
 /**
- * Tabel Data Sensor realtime (halaman /data-sensor, khusus petugas).
+ * Tabel "Data lengkap" di Dashboard Sensor (/data-teknis, khusus petugas).
  * Baris sensor_data TERBARU (semua kolom apa adanya) + kode/desa node + hasil AI (ai_predictions) per baris.
  * nodeId kosong = semua node. Batas baris 10-500.
  */
