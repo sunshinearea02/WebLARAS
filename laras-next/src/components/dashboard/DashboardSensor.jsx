@@ -342,8 +342,8 @@ export default function DashboardSensor({ nodesAwal, latestAwal, logsAwal, desaU
           </div>
         </section>
 
-        {/* ============ 4. Prediksi + grafik riwayat ============ */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* ============ 4. Prediksi, lalu grafik riwayat di bawahnya ============ */}
+        <div className="space-y-4">
           <section className="lv-card p-4 flex flex-col">
             <h2 className="lv-label">Prediksi 1 jam ke depan</h2>
             {!pred ? (
