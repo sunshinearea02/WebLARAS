@@ -243,3 +243,25 @@ export async function terbaruDenganHujan() {
     Object.entries(latest).map(([id, r]) => [id, barisDashboard({ ...r, rain_1h_mm: hujan[r.node_id] ?? null })]),
   );
 }
+
+/**
+ * Tabel Data Sensor realtime (halaman /data-sensor, khusus petugas).
+ * Baris sensor_data TERBARU (semua kolom apa adanya) + kode/desa node + hasil AI (ai_predictions) per baris.
+ * nodeId kosong = semua node. Batas baris 10-500.
+ */
+export async function dataSensorTerbaru({ limit = 100, nodeId = null } = {}) {
+  const n = Math.min(500, Math.max(10, Number(limit) || 100));
+  const pakaiNode = nodeId !== null && nodeId !== '' && Number.isFinite(Number(nodeId));
+  const rows = await safe(
+    () => query(
+      `SELECT sd.*, sn.node_code, sn.node_name, sn.desa
+         FROM sensor_data sd LEFT JOIN sensor_nodes sn ON sn.id = sd.node_id
+        ${pakaiNode ? 'WHERE sd.node_id = ?' : ''}
+        ORDER BY sd.id DESC LIMIT ?`,
+      pakaiNode ? [Number(nodeId), n] : [n],
+    ),
+    [],
+  );
+  const pred = await predictionsFor(rows.map((r) => r.id));
+  return rows.map((r) => ({ ...r, ai: pred[r.id] ?? null }));
+}

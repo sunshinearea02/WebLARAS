@@ -98,6 +98,7 @@ section[id] { scroll-margin-top: 88px; }
 /* ---------- Beranda versi "satu section satu layar" ---------- */
 :root { --tinggi-header: 113px; }               /* HP: logo + baris menu */
 @media (min-width: 1024px) { :root { --tinggi-header: 65px; } }
+@media (min-width: 1024px) and (max-width: 1279px) { html[data-petugas] { --tinggi-header: 113px; } } /* petugas: baris menu sampai 1280 px */
 .layar { min-height: calc(100svh - var(--tinggi-header)); }
 section.layar[id] { scroll-margin-top: var(--tinggi-header); }
 html:has(#landing-page) { scroll-behavior: smooth; }
@@ -165,3 +166,8 @@ html:has(#landing-page) { scroll-behavior: smooth; }
 
 /* Panduan lanskap: judul bagian tidak tertutup header saat lompat dari daftar isi */
 #halaman-panduan section[id], #halaman-panduan li[id] { scroll-margin-top: calc(var(--tinggi-header) + 12px); }
+
+/* ===== Data Sensor realtime: baris baru berkedip hijau lalu memudar ===== */
+@keyframes baris-baru { 0% { background-color: #cfe2a6; } 100% { background-color: transparent; } }
+#dashboard-page tr.baris-baru > td { animation: baris-baru 2.4s ease-out; }
+@media (prefers-reduced-motion: reduce) { #dashboard-page tr.baris-baru > td { animation: none; background-color: #f3f8ea; } }
