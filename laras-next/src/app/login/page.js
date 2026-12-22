@@ -7,8 +7,8 @@ import FormLogin from './FormLogin';
 export const metadata = { title: 'Masuk Petugas — LARAS', robots: { index: false } };
 
 const PERAN = [
-  ['admin_panel_settings', 'Admin', 'Kelola akun petugas, titik pantau, dan posko.'],
-  ['badge', 'Kader', 'Cek peringatan, catat check-in warga, dan verifikasi laporan jalan.'],
+  ['Admin', 'Kelola akun petugas, titik pantau, dan posko.'],
+  ['Kader', 'Cek peringatan, catat check-in warga, dan verifikasi laporan jalan.'],
 ];
 
 export default function Login() {
@@ -22,14 +22,11 @@ export default function Login() {
           <p className="text-[13px] font-bold tracking-wider uppercase text-teal-300">Khusus petugas</p>
           <h1 className="mt-2 text-[1.9rem] sm:text-[2.4rem] lg:text-[2.8rem] leading-[1.1] font-extrabold tracking-tight">Masuk Kader &amp; Admin</h1>
           <p className="mt-3 text-[15px] text-deep-100 leading-relaxed max-w-[46ch]">
-            Masuk untuk mengelola data lapangan. Warga tidak perlu login untuk melihat peta, status, atau mencari keluarga.
+            Masuk ke akun petugas untuk mengelola informasi dan data LARAS.
           </p>
           <ul className="mt-8 border-t border-white/15 hidden sm:block">
-            {PERAN.map(([ic, nama, ket]) => (
-              <li key={nama} className="flex items-start gap-4 py-4 border-b border-white/15">
-                <span className="w-11 h-11 shrink-0 rounded-full bg-white/10 text-teal-300 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[22px]" aria-hidden="true">{ic}</span>
-                </span>
+            {PERAN.map(([nama, ket]) => (
+              <li key={nama} className="py-4 border-b border-white/15">
                 <span>
                   <span className="block text-[15px] font-semibold">{nama}</span>
                   <span className="block text-[13.5px] text-deep-200">{ket}</span>

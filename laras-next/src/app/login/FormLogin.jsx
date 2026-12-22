@@ -47,7 +47,7 @@ export default function FormLogin({ urlDaftar }) {
 
       <label className="flex items-center gap-2.5 text-[14px] text-deep-700">
         <input type="checkbox" name="ingat" value="1" className="w-4 h-4 accent-teal-600" />
-        Ingat saya di perangkat ini (30 hari)
+        Ingat saya di perangkat ini
       </label>
 
       <button type="submit" disabled={sedang}

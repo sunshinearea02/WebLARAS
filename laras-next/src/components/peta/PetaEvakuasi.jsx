@@ -35,10 +35,10 @@ const PERBAIKAN = JALAN_PERBAIKAN.map((j, i) => ({
 }));
 
 const LANGKAH = [
-  ['notifications_active', 'Terima peringatan', 'Pesan WhatsApp dari LARAS dan arahan kader, atau warna titik di peta berubah menjadi merah.'],
-  ['backpack', 'Bawa tas siaga', 'Dokumen penting, obat, senter, dan air minum. Dahulukan lansia, anak, dan penyandang disabilitas.'],
-  ['route', 'Ikuti garis biru', 'Jalan kaki lewat rute evakuasi di peta. Hindari jalan yang dilaporkan tertutup.'],
-  ['how_to_reg', 'Lapor di posko', 'Daftarkan diri dan keluarga di posko supaya kader tahu siapa yang sudah aman.'],
+  ['Terima peringatan', 'Perhatikan notifikasi WhatsApp dari LARAS dan arahan kader.'],
+  ['Bawa tas siaga', 'Bawa dokumen penting, obat-obatan, senter, dan air minum. Prioritaskan keselamatan lansia, anak-anak, serta penyandang disabilitas.'],
+  ['Ikuti garis biru', 'Ikuti rute evakuasi yang ditampilkan secara otomatis pada peta menuju posko terdekat.'],
+  ['Lapor di posko', 'Lakukan check-in bersama kader.'],
 ];
 
 /** Deretan tombol pilih desa untuk daftar (Semua + tiap desa). */
@@ -65,7 +65,7 @@ function jarakM(a, b) {
   return 2 * R * Math.asin(Math.sqrt(s));
 }
 
-export default function PetaEvakuasi({ initialNodes, posko: poskoAwal, initialHazards, jenisPosko, stasiun, center, zoom, urlCheckin, wilayah, petugas = null }) {
+export default function PetaEvakuasi({ initialNodes, posko: poskoAwal, initialHazards, jenisPosko, stasiun, center, zoom, urlCheckin, petugas = null }) {
   const [nodes, setNodes] = useState(initialNodes);
   const [posko, setPosko] = useState(poskoAwal);
   const [hazards, setHazards] = useState(initialHazards);
@@ -514,7 +514,7 @@ export default function PetaEvakuasi({ initialNodes, posko: poskoAwal, initialHa
               Pemantauan Lereng & Rute Evakuasi
             </h1>
             <p className="mt-3 text-[15px] text-deep-100 max-w-[60ch] leading-relaxed">
-              Kec. {wilayah.kecamatan}, Kab. {wilayah.kabupaten}. Pilih desa, lihat kondisi lereng, lalu ikuti garis biru ke posko terdekat.
+              Pilih desa lalu lihat kondisi lereng. <b className="text-white">Aktifkan lokasi untuk mendapatkan rute otomatis ke posko evakuasi terdekat.</b>
             </p>
           </Reveal>
 
@@ -604,7 +604,7 @@ export default function PetaEvakuasi({ initialNodes, posko: poskoAwal, initialHa
           <Reveal className="lg:col-span-4">
             <h2 className="text-[1.8rem] sm:text-[2.2rem] leading-[1.1] font-extrabold tracking-tight text-deep-900">Kondisi tiap titik pantau</h2>
             <p className="mt-3 text-[15px] text-deep-600 leading-relaxed">
-              Setiap titik mewakili lereng dalam radius ±{RADIUS_M} m. Ketuk titik untuk melihat artinya dan apa yang perlu dilakukan.
+              Setiap titik mewakili lereng dalam radius ±{RADIUS_M} m. Pilih titik pada peta untuk melihat informasi kondisi dan tindakan yang perlu dilakukan.
             </p>
             <PilihDesa daftar={namaDesa} nilai={desaNode} set={setDesaNode} label="Pilih desa untuk daftar titik pantau" />
             <p className="mt-4 text-[13px] text-deep-500">{daftarNode.length} titik{desaNode !== 'Semua' ? ` di Desa ${desaNode}` : ''}</p>
@@ -759,7 +759,7 @@ export default function PetaEvakuasi({ initialNodes, posko: poskoAwal, initialHa
           <Reveal className="lg:col-span-4">
             <h2 className="text-[1.8rem] sm:text-[2.2rem] leading-[1.1] font-extrabold tracking-tight text-deep-900">Ada jalan yang tertutup?</h2>
             <p className="mt-3 text-[15px] text-deep-600 leading-relaxed">
-              Laporkan jalan tertutup, rusak, atau tergenang supaya warga lain bisa memutar. Tidak perlu login. Laporan dicek kader.
+              Laporkan jalan yang tertutup, rusak, atau tergenang agar sistem dapat menghindari jalur tersebut dan otomatis memilih rute alternatif.
             </p>
             <button type="button" onClick={bukaLaporan} className="mt-6 inline-flex items-center gap-2 px-5 py-3 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-[14.5px] font-bold transition">
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">add_road</span>Laporkan kondisi jalan
@@ -773,15 +773,13 @@ export default function PetaEvakuasi({ initialNodes, posko: poskoAwal, initialHa
                   const ok = h.status === 'terverifikasi';
                   return (
                     <Reveal as="li" key={h.id} className="flex items-start gap-4 py-4 border-b border-deep-900/10">
-                      <img src={hazardImage(h.type)} alt="" className="w-9 h-9 shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-[15px] font-semibold text-deep-900 flex flex-wrap items-center gap-2">
                           {h.type}
                           <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{ok ? 'Terverifikasi' : 'Belum diverifikasi'}</span>
                         </p>
-                        <p className="text-[12.5px] text-teal-700 font-medium mt-0.5 flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">location_on</span>{h.place.text}</p>
+                        {!h.tetap && <p className="text-[12.5px] text-deep-500 mt-0.5">{[h.place.text, h.pelapor || 'Warga', h.waktu].filter(Boolean).join(' · ')}</p>}
                         {h.desc && <p className="text-[13px] text-deep-600 mt-0.5">{h.desc}</p>}
-                        <p className="text-[11.5px] text-deep-400 mt-0.5">{h.pelapor || 'Warga'}{h.waktu ? ' · ' + h.waktu : ''}</p>
                       </div>
                       <button type="button" onClick={() => fokus(M.current.hazardMarkers?.[h.id])} className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-air-300 bg-white hover:bg-air-100 text-[12.5px] font-semibold text-teal-700">
                         <span className="material-symbols-outlined text-[16px]">my_location</span>Lihat
@@ -806,17 +804,12 @@ export default function PetaEvakuasi({ initialNodes, posko: poskoAwal, initialHa
         <div className="relative max-w-[1200px] mx-auto px-4 sm:px-6 py-16 sm:py-24">
           <Reveal className="max-w-2xl">
             <h2 className="text-[1.8rem] sm:text-[2.2rem] lg:text-[2.6rem] leading-[1.1] font-extrabold tracking-tight">Saat status berubah menjadi Bahaya</h2>
-            <p className="mt-3 text-[15px] text-deep-100 leading-relaxed">Empat langkah dari rumah sampai posko. Ikuti selalu arahan kader dan BPBD.</p>
+            <p className="mt-3 text-[15px] text-deep-100 leading-relaxed">Ikuti tahapan berikut, utamakan keselamatan dan patuhi arahan kader serta BPBD.</p>
           </Reveal>
-          <ol className="mt-14 relative grid grid-cols-1 lg:grid-cols-4 gap-10 lg:gap-8">
-            <span className="hidden lg:block absolute top-7 left-7 right-7 border-t-2 border-dashed border-teal-300/40" aria-hidden="true" />
-            <span className="lg:hidden absolute top-7 bottom-7 left-7 border-l-2 border-dashed border-teal-300/40" aria-hidden="true" />
-            {LANGKAH.map(([ikon, judul, ket], i) => (
-              <Reveal as="li" key={judul} delay={i * 150} className="relative pl-20 lg:pl-0">
-                <span className="absolute left-0 top-0 lg:static w-14 h-14 rounded-full bg-teal-300 text-deep-900 ring-4 ring-deep-900 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[26px]" aria-hidden="true">{ikon}</span>
-                </span>
-                <p className="lg:mt-6 text-[12px] font-bold tracking-wider text-teal-300">LANGKAH {String(i + 1).padStart(2, '0')}</p>
+          <ol className="mt-14 grid grid-cols-1 lg:grid-cols-4 gap-10 lg:gap-8">
+            {LANGKAH.map(([judul, ket], i) => (
+              <Reveal as="li" key={judul} delay={i * 150}>
+                <p className="text-[12px] font-bold tracking-wider text-teal-300">LANGKAH {String(i + 1).padStart(2, '0')}</p>
                 <h3 className="mt-1 text-[1.15rem] font-bold leading-snug">{judul}</h3>
                 <p className="mt-2 text-[14px] text-deep-100 leading-relaxed">{ket}</p>
               </Reveal>
@@ -840,13 +833,12 @@ export default function PetaEvakuasi({ initialNodes, posko: poskoAwal, initialHa
                 const j = jp(p);
                 return (
                   <Reveal as="li" key={`${p.id}-${p.nama}`} delay={i * 80} className="py-4 flex items-center gap-4">
-                    <img src={j.ikon} alt="" className="w-10 h-10 rounded-full shrink-0 bg-white" />
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15.5px] font-semibold truncate">{p.nama ?? 'Posko'}</span>
                       <span className="block text-[12.5px] text-deep-200 truncate">{p.lokasi && p.lokasi !== '-' ? p.lokasi : j.label} · {p.warga || 0} warga terdata</span>
                     </span>
                     <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`} target="_blank" rel="noopener" className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-white/30 hover:bg-white/10 text-[12.5px] font-semibold">
-                      <span className="material-symbols-outlined text-[16px]">directions</span>Arah
+                      Arah <span aria-hidden="true">→</span>
                     </a>
                   </Reveal>
                 );

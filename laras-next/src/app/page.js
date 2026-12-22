@@ -22,30 +22,30 @@ import LegacyHashRedirect from './LegacyHashRedirect';
 
 
 const ALUR = [
-  ['/images/icons/sensor.svg', 'Sensor membaca lereng', 'Kebasahan tanah dangkal & dalam, curah hujan, dan kemiringan dicek tiap ±12 detik. Bertenaga surya.'],
-  ['/images/icons/surya.svg', 'Data dikirim tanpa sinyal', 'Lewat radio LoRa ke stasiun di desa, tetap jalan walau sinyal HP hilang.'],
-  ['/images/icons/jam.svg', 'AI menilai risiko', 'Status sekarang dan perkiraan 1 jam ke depan, supaya warga punya waktu bersiap.'],
-  ['/images/icons/wa-peringatan.svg', 'Kader memastikan, warga bersiap', 'Peringatan dicek kader dulu, lalu dikirim lewat WhatsApp bersama rute ke posko.'],
+  ['/images/icons/sensor.svg', 'Sensor membaca lereng', 'Sensor mengukur kelembapan tanah pada kedalaman berbeda, curah hujan, dan perubahan kemiringan setiap ±12 detik. Sistem didukung oleh tenaga surya.'],
+  ['/images/icons/surya.svg', 'Pengiriman Data', 'Lewat radio LoRa ke stasiun di desa, sehingga pengiriman data tetap dapat berlangsung tanpa bergantung pada jaringan seluler.'],
+  ['/images/icons/jam.svg', 'AI menilai risiko', 'Model AI mengolah data sensor untuk menentukan kondisi lereng saat ini sekaligus memperkirakan risikonya dalam 60 menit ke depan.'],
+  ['/images/icons/wa-peringatan.svg', 'Peringatan Disampaikan kepada Warga', 'Hasil pemantauan diverifikasi oleh kader sebelum informasi peringatan dikirimkan melalui WhatsApp, disertai arahan menuju posko evakuasi.'],
 ];
 
 const STATUS = [
   // [nama, ikon, warna blok, warna teks keterangan, arti, langkah]
-  ['Aman', 'check_circle', 'bg-emerald-600 text-white', 'text-emerald-50', 'Lereng stabil.', 'Beraktivitas seperti biasa, tetap perhatikan lereng saat hujan deras.'],
-  ['Waspada', 'warning', 'bg-amber-400 text-deep-900', 'text-deep-800', 'Tanah mulai jenuh air.', 'Siapkan tas siaga, pantau WhatsApp dan arahan kader, hindari bawah tebing.'],
+  ['Aman', 'check_circle', 'bg-emerald-600 text-white', 'text-emerald-50', 'Lereng stabil.', 'Masyarakat dapat beraktivitas seperti biasa dengan tetap memperhatikan kondisi lingkungan, terutama saat hujan deras.'],
+  ['Waspada', 'warning', 'bg-amber-400 text-deep-900', 'text-deep-800', 'Kelembapan tanah mulai meningkat dan berpotensi mendekati kondisi jenuh.', 'Siapkan tas siaga, pantau informasi dari WhatsApp dan kader, serta hindari area di bawah tebing.'],
   ['Bahaya', 'emergency_home', 'bg-rose-600 text-white', 'text-rose-50', 'Risiko longsor tinggi.', 'Segera menuju posko terdekat lewat rute evakuasi. Dahulukan lansia dan anak.'],
 ];
 
 const SIAP = [
-  ['warning', 'Kenali tanda longsor', 'Retakan, rembesan air, pohon miring', 'tanda'],
+  ['warning', 'Kenali tanda longsor', 'Pelajari perubahan lingkungan yang dapat menjadi indikasi awal longsor.', 'tanda'],
   ['backpack', 'Siapkan tas siaga', 'Barang penting yang dibawa', 'tas'],
-  ['directions_run', 'Saat terjadi longsor', 'Langkah evakuasi yang aman', 'saat'],
-  ['healing', 'Setelah kejadian', 'Tetap waspada longsor susulan', 'setelah'],
+  ['directions_run', 'Saat terjadi longsor', 'Pahami langkah evakuasi untuk melindungi diri dan keluarga.', 'saat'],
+  ['healing', 'Setelah kejadian', 'Tetap waspada terhadap kemungkinan terjadinya longsor susulan.', 'setelah'],
 ];
 
 const PANDUAN = [
-  ['Cek status lereng', 'Buka Pemantauan & Evakuasi, pilih desa, ketuk titik pantau.'],
-  ['Kenali rute evakuasi', 'Ikuti garis biru di peta menuju posko terdekat.'],
-  ['Laporkan jalan bermasalah', 'Tekan Laporkan Kondisi Jalan di halaman peta.'],
+  ['Cek status lereng', 'Buka Pemantauan & Evakuasi, pilih desa, klik node untuk detailnya.'],
+  ['Kenali rute evakuasi', 'Ikuti jalur berwarna biru di peta menuju posko terdekat.'],
+  ['Laporkan jalan bermasalah', 'Gunakan fitur pelaporan untuk menginformasikan jalan yang tertutup, rusak, atau tergenang.'],
   ['Minta bantuan', 'Tombol telepon di kanan bawah untuk nomor darurat.'],
 ];
 
@@ -170,8 +170,8 @@ export default async function Beranda() {
       {/* ============ 3. CARA KERJA ============ */}
       <section id="cara-kerja" className="layar bg-cream-50 flex items-center">
         <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-20">
-          <Kepala judul="Dari lereng sampai ke warga"
-            sub="Empat langkah yang berjalan otomatis setiap saat, dari tanah di lereng sampai pesan di HP warga." />
+          <Kepala judul="Dari lereng hingga ke warga"
+            sub="Empat tahapan terintegrasi yang bekerja secara otomatis untuk memantau kondisi lereng, menganalisis risiko, hingga menyampaikan informasi kepada masyarakat." />
           <ol className="mt-16 relative grid grid-cols-1 lg:grid-cols-4 gap-12 lg:gap-8">
             {/* garis alur */}
             <span className="hidden lg:block absolute top-7 left-7 right-7 border-t-2 border-dashed border-teal-500/40" aria-hidden="true" />
@@ -193,8 +193,8 @@ export default async function Beranda() {
       {/* ============ 4. ARTI STATUS ============ */}
       <section id="status" className="layar bg-white flex items-center">
         <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-20">
-          <Kepala judul="Tiga warna, tiga langkah"
-            sub="Status di peta dan pesan WhatsApp selalu memakai tiga tingkat ini. Kenali artinya sebelum hujan deras datang." />
+          <Kepala judul="Tingkatan Status Lereng"
+            sub="Kenali setiap tingkat agar dapat mengambil tindakan yang tepat." />
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4">
             {STATUS.map(([nama, ikon, blok, teksKet, arti, langkah], i) => (
               <Reveal key={nama} delay={i * 120} className={`rounded-2xl p-6 sm:p-7 flex flex-col ${blok}`}>
@@ -213,8 +213,8 @@ export default async function Beranda() {
         <div className="absolute -right-40 -top-40 w-[520px] h-[520px] rounded-full bg-teal-500/20 blur-3xl" aria-hidden="true" />
         <div className="relative w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6">
-            <Kepala gelap judul="Tahu jalan ke posko sebelum hujan deras"
-              sub="Peta LARAS menunjukkan rute dari lokasi Anda ke posko terdekat. Jalan tertutup bisa dilaporkan supaya warga lain memutar." />
+            <Kepala gelap judul="Kenali Jalur Evakuasi Sebelum Keadaan Darurat"
+              sub="Peta LARAS menunjukkan rute dari lokasi Anda ke posko terdekat. Informasi jalan yang tertutup atau mengalami kerusakan dapat dilaporkan." />
             <Reveal delay={200} className="mt-8 flex flex-wrap gap-3">
               <Link href="/peta-evakuasi" className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-teal-300 text-deep-900 hover:bg-teal-200 text-[15px] font-bold transition">
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">directions_run</span>Buka rute evakuasi
@@ -269,10 +269,9 @@ export default async function Beranda() {
           </div>
           <div className="lg:col-span-7 lg:pt-16">
             <ul className="border-t border-deep-900/15">
-              {SIAP.map(([ic, judul, ket, anchor], i) => (
+              {SIAP.map(([, judul, ket, anchor], i) => (
                 <Reveal as="li" key={anchor} delay={i * 100}>
                   <Link href={`/edukasi#${anchor}`} className="group flex items-center gap-5 py-6 border-b border-deep-900/15">
-                    <span className="material-symbols-outlined text-[34px] text-teal-600" aria-hidden="true">{ic}</span>
                     <span className="flex-1 min-w-0">
                       <span className="block text-[1.35rem] sm:text-[1.6rem] font-heading font-bold text-deep-900 group-hover:text-teal-700 transition">{judul}</span>
                       <span className="block text-[13.5px] text-deep-500">{ket}</span>

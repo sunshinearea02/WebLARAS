@@ -48,3 +48,14 @@ export default function Footer() {
     </footer>
   );
 }
+
+/** Footer singkat untuk halaman selain Beranda (Pemantauan, Check-in, Edukasi). */
+export function FooterRingkas() {
+  return (
+    <footer className="bg-deep-900 text-deep-300">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3.5 text-[11.5px]">
+        <span>© {new Date().getFullYear()} LARAS · Institut Teknologi Sepuluh Nopember</span>
+      </div>
+    </footer>
+  );
+}

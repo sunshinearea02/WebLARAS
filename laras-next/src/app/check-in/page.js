@@ -11,6 +11,7 @@ import { daftarPosko } from '@/lib/sensor';
 import { semuaCheckin } from '@/lib/checkin';
 import CheckinWarga from '@/components/checkin/CheckinWarga';
 import CheckinPetugas from '@/components/checkin/CheckinPetugas';
+import { FooterRingkas } from '@/components/Footer';
 
 export const metadata = { title: 'Check-in Warga — LARAS' };
 
@@ -34,7 +35,12 @@ export default function Halaman() {
 async function Isi() {
   await connection();
   const [posko, checkins, sesi] = await Promise.all([daftarPosko(), semuaCheckin(), sesiSaatIni()]);
-  return sesi
-    ? <CheckinPetugas initial={checkins} posko={posko} jenisPosko={LARAS.jenisPosko} />
-    : <CheckinWarga initial={checkins} posko={posko} jenisPosko={LARAS.jenisPosko} />;
+  return (
+    <>
+      {sesi
+        ? <CheckinPetugas initial={checkins} posko={posko} jenisPosko={LARAS.jenisPosko} />
+        : <CheckinWarga initial={checkins} posko={posko} jenisPosko={LARAS.jenisPosko} />}
+      <FooterRingkas />
+    </>
+  );
 }

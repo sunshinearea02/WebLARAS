@@ -10,6 +10,7 @@ import { nodesForMap, daftarPosko } from '@/lib/sensor';
 import { untukPeta } from '@/lib/laporan';
 import { sesiSaatIni } from '@/lib/sesi';
 import PetaEvakuasi from '@/components/peta/PetaEvakuasi';
+import { FooterRingkas } from '@/components/Footer';
 
 export const metadata = { title: 'Pemantauan & Evakuasi — LARAS' };
 
@@ -46,8 +47,8 @@ async function IsiPeta() {
         zoom={LARAS.zoom}
         urlCheckin="/check-in"
         petugas={sesi ? { urlLanskap: '/lanskap', urlLanskapIsi: '/lanskap/isi' } : null}
-        wilayah={{ kecamatan: LARAS.kecamatan, kabupaten: LARAS.kabupaten }}
       />
+      <FooterRingkas />
     </div>
   );
 }
