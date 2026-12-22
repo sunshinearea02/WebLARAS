@@ -212,6 +212,7 @@ export function barisDashboard(r) {
     forecast_status: r.forecast_status ? String(r.forecast_status).toUpperCase() : null,
     rf_confidence: r.rf_confidence, lstm_confidence: r.lstm_confidence, forecast_confidence: r.forecast_confidence,
     battery_percent: num(r.battery_percent), battery_voltage: num(r.battery_voltage),
+    battery_current_ma: num(r.battery_current_ma), battery_used_mah: num(r.battery_used_mah),
     ...(r.rain_1h_mm !== undefined ? { rain_1h_mm: r.rain_1h_mm } : {}),
   };
 }

@@ -31,6 +31,8 @@ const KELOMPOK = [
   { key: 'baterai', judul: 'Baterai', kolom: [
     { id: 'battery_percent', label: '%', d: 0 },
     { id: 'battery_voltage', label: 'Volt', d: 3 },
+    { id: 'battery_current_ma', label: 'Arus mA', d: 1 },
+    { id: 'battery_used_mah', label: 'Terpakai mAh', d: 2 },
   ] },
   // Hanya kolom yang ditulis AI sekarang (laras-ai-baru) ke sensor_data. Kolom ai_predictions dari pipeline lama tidak ditampilkan.
   { key: 'ai', judul: 'Hasil AI', kolom: [
