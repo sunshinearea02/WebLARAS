@@ -180,7 +180,7 @@ export default function PetaEvakuasi({ initialNodes, posko: poskoAwal, initialHa
           const c = L.DomUtil.create('div', 'leaflet-control lapor-plus-wrap');
           const b = L.DomUtil.create('a', 'lapor-plus-btn', c);
           b.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">add</span>';
-          b.href = '#'; b.title = petugas ? 'Tambah laporan, posko, atau node' : 'Laporkan hambatan / penutupan jalan'; b.setAttribute('aria-label', b.title);
+          b.href = '#'; b.title = petugas ? 'Tambah laporan, posko, atau node' : 'Laporkan jalan'; b.setAttribute('aria-label', b.title);
           L.DomEvent.disableClickPropagation(c);
           L.DomEvent.on(b, 'click', (e) => { L.DomEvent.preventDefault(e); window.dispatchEvent(new Event('laras:plus')); });
           return c;
@@ -563,7 +563,7 @@ export default function PetaEvakuasi({ initialNodes, posko: poskoAwal, initialHa
         {petugas && menuPlus && (
           <div className="absolute top-[58px] right-[58px] z-[1010] w-60 bg-white rounded-xl shadow-float border border-air-300 py-1.5" role="menu" aria-label="Tambah di peta">
             {[
-              ['report', 'Lapor hambatan jalan', 'Langsung terverifikasi', bukaLaporan],
+              ['report', 'Laporkan kondisi jalan', 'Langsung terverifikasi', bukaLaporan],
               ['add_home', 'Tambah posko', 'Posko utama / evakuasi', () => { setMenuPlus(false); const [la, lo] = tengahPeta(); setKelola({ jenis: 'posko', data: poskoBaru(la, lo) }); }],
               ['sensors', 'Tambah node', 'Titik pantau sensor baru', () => { setMenuPlus(false); const [la, lo] = tengahPeta(); setKelola({ jenis: 'node', data: nodeBaru(desaList, la, lo) }); }],
             ].map(([ikon, judul, ket, aksi]) => (
@@ -791,7 +791,7 @@ export default function PetaEvakuasi({ initialNodes, posko: poskoAwal, initialHa
                 })}
               </ul>
             ) : (
-              <p className="py-6 text-[14px] text-deep-500 border-y border-deep-900/10">Tidak ada laporan hambatan jalan {selDesa === 'Semua' ? 'saat ini.' : `di sekitar Desa ${selDesa}.`}</p>
+              <p className="py-6 text-[14px] text-deep-500 border-y border-deep-900/10">Tidak ada laporan kondisi jalan {selDesa === 'Semua' ? 'saat ini.' : `di sekitar Desa ${selDesa}.`}</p>
             )}
           </div>
         </div>
@@ -867,9 +867,9 @@ export default function PetaEvakuasi({ initialNodes, posko: poskoAwal, initialHa
       {/* ============ Form laporan jalan ============ */}
       {modal && (
         <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-deep-900/50 px-4 py-6 overflow-y-auto" onClick={(e) => { if (e.target === e.currentTarget) setModal(false); }}>
-          <form onSubmit={kirimLaporan} className="w-full max-w-md bg-white rounded-2xl shadow-float p-6 space-y-4 my-auto" aria-label="Laporkan hambatan jalan">
+          <form onSubmit={kirimLaporan} className="w-full max-w-md bg-white rounded-2xl shadow-float p-6 space-y-4 my-auto" aria-label="Laporkan kondisi jalan">
             <div className="flex items-center justify-between border-b border-air-200 pb-3">
-              <h3 className="font-bold text-deep-900 text-[17px]">Laporkan Hambatan Jalan</h3>
+              <h3 className="font-bold text-deep-900 text-[17px]">Laporkan Kondisi Jalan</h3>
               <button type="button" onClick={() => setModal(false)} className="text-slate-500 hover:text-slate-800 font-bold text-xl" aria-label="Tutup">&times;</button>
             </div>
             <label className="block">

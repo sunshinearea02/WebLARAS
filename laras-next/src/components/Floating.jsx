@@ -40,12 +40,12 @@ export default function Floating() {
   return (
     <div ref={wrap} className="fixed z-[1100] right-4 bottom-4 sm:right-6 sm:bottom-6 flex flex-col items-end gap-3">
       {/* PANEL TELEPON DARURAT (mengikuti kontak resmi BPBD Provinsi Jawa Timur) */}
-      <div data-open={open === 'call'} role="dialog" aria-label="Kontak darurat"
+      <div data-open={open === 'call'} role="dialog" aria-label="Kontak Darurat"
         className="fab-panel absolute bottom-0 right-[68px] sm:right-[72px] w-[min(320px,calc(100vw-96px))] bg-white border border-air-300 rounded-2xl shadow-float overflow-hidden">
         <div className="px-4 pt-3 pb-3.5 bg-rose-600 text-white">
           <div className="flex items-start justify-between gap-2">
             <p className="text-[12px] font-bold uppercase tracking-wide leading-snug">Keadaan darurat?<br />Hubungi layanan setempat</p>
-            <button type="button" onClick={() => setOpen(null)} className="w-7 h-7 -mr-1 rounded-lg hover:bg-white/15 inline-flex items-center justify-center" aria-label="Tutup kontak darurat">
+            <button type="button" onClick={() => setOpen(null)} className="w-7 h-7 -mr-1 rounded-lg hover:bg-white/15 inline-flex items-center justify-center" aria-label="Tutup Kontak Darurat">
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
             </button>
           </div>
@@ -93,12 +93,12 @@ export default function Floating() {
       </div>
 
       {/* PANEL CHAT: Tanya LARAS */}
-      <div data-open={open === 'chat'} role="dialog" aria-label="Tanya LARAS"
+      <div data-open={open === 'chat'} role="dialog" aria-label="Chatbot Tanya LARAS"
         className="fab-panel fixed sm:absolute inset-x-3 bottom-[152px] sm:inset-x-auto sm:bottom-[136px] sm:right-0 sm:w-[390px] h-[min(560px,calc(100dvh-180px))] bg-white border border-air-300 rounded-2xl shadow-float flex flex-col overflow-hidden">
         <PanelObrolan buka={open === 'chat'} onTutup={() => setOpen(null)} />
       </div>
 
-      <button type="button" onClick={() => toggle('call')} className="fab fab-img fab-call" aria-expanded={open === 'call'} aria-label="Kontak darurat" title="Kontak darurat">
+      <button type="button" onClick={() => toggle('call')} className="fab fab-img fab-call" aria-expanded={open === 'call'} aria-label="Telepon Darurat 117" title="Telepon Darurat 117">
         <img src="/images/icons/telepon.png" alt="" className="fab-ikon" />
         <span className="fab-tutup material-symbols-outlined text-[26px]" aria-hidden="true">close</span>
       </button>

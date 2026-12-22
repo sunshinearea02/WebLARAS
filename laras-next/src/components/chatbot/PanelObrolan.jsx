@@ -81,12 +81,12 @@ export default function PanelObrolan({ buka, onTutup }) {
         </span>
         <div className="min-w-0">
           <p className="font-semibold text-deep-900 leading-tight">Tanya LARAS</p>
-          <p className="text-[11px] text-deep-500 truncate">Asisten siaga longsor dari data sensor &amp; BMKG</p>
+          <p className="text-[11px] text-deep-500 truncate">Asisten siaga longsor</p>
         </div>
-        <button type="button" onClick={baru} className="ml-auto w-8 h-8 rounded-lg hover:bg-air-100 text-deep-600 inline-flex items-center justify-center" aria-label="Percakapan baru" title="Percakapan baru">
+        <button type="button" onClick={baru} className="ml-auto w-8 h-8 rounded-lg hover:bg-air-100 text-deep-600 inline-flex items-center justify-center" aria-label="Mulai percakapan baru" title="Mulai percakapan baru">
           <span className="material-symbols-outlined text-[19px]" aria-hidden="true">restart_alt</span>
         </button>
-        <button type="button" onClick={onTutup} className="w-8 h-8 rounded-lg hover:bg-air-100 text-deep-600 inline-flex items-center justify-center" aria-label="Tutup chat">
+        <button type="button" onClick={onTutup} className="w-8 h-8 rounded-lg hover:bg-air-100 text-deep-600 inline-flex items-center justify-center" aria-label="Tutup Tanya LARAS">
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
         </button>
       </div>

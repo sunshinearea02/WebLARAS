@@ -102,7 +102,7 @@ export default async function Beranda() {
             </Reveal>
             <Reveal delay={240}>
               <p className="mt-5 text-[16px] sm:text-[18px] leading-relaxed text-deep-100 max-w-[46ch]">
-                LARAS memantau lereng 24 jam, memberi peringatan lebih awal, dan menunjukkan rute ke posko terdekat.
+                LARAS memantau kondisi lereng secara real-time untuk mendeteksi bahaya longsor lebih dini serta membantu menemukan rute evakuasi menuju posko.
               </p>
             </Reveal>
             <Reveal delay={360} className="mt-8 flex flex-wrap gap-3">
@@ -142,8 +142,8 @@ export default async function Beranda() {
       {/* ============ 2. URGENSI ============ */}
       <section id="urgensi" className="layar bg-deep-950 text-white flex items-center">
         <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-20">
-          <Kepala gelap judul="Longsor terus terjadi. Peringatan harus datang lebih awal."
-            sub="Ratusan kejadian longsor tercatat setiap tahun di Indonesia. Setiap menit sebelum lereng runtuh berarti waktu untuk menyelamatkan keluarga." />
+          <Kepala gelap judul="Ribuan jiwa terdampak. Kewaspadaan harus dimulai lebih awal."
+            sub="Kejadian longsor terus menjadi ancaman di Indonesia. Meningkatnya jumlah kejadian dan masyarakat terdampak menunjukkan pentingnya pemantauan serta upaya deteksi dini untuk mengurangi risiko bencana." />
           <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-10">
             {[
               [131, '', 'Kejadian longsor 2026', 'sampai 2 Desember 2026 (data sementara)', 'text-cream-200'],
@@ -161,9 +161,8 @@ export default async function Beranda() {
             ))}
           </div>
           <Reveal className="mt-14 text-[12.5px] text-deep-300">
-            Sumber data kejadian: BNPB, 2025; BNPB untuk 2026, dikutip{' '}
+            Sumber data kejadian: BNPB (Badan Nasional Penanggulangan Bencana); data 2026 dikutip{' '}
             <a href="https://rri.co.id/nasional/2951055/bnpb-catat-2544-kejadian-bencana-sepanjang-2026-hidrometeorologi-mendominasi" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-white">RRI, 3 Des 2026</a>.
-            {' '}LARAS melengkapi sistem peringatan dini yang ada, bukan menggantikannya.
           </Reveal>
         </div>
       </section>
