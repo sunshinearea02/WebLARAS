@@ -247,8 +247,6 @@ export default function DashboardSensor({ nodesAwal, latestAwal, logsAwal, desaU
   const keHal = hal === null ? totalHal - 1 : Math.min(hal, totalHal - 1);
   const cfgGrafik = useMemo(() => g.buat(pageSlice(dataGrafik, keHal)), [g, dataGrafik, keHal]);
 
-  const detikLalu = Math.max(0, Math.round((kini - segar) / 1000));
-  const live = !jalan ? ['bg-slate-400', 'Dijeda'] : galat ? ['bg-rose-500', 'Terputus'] : ['bg-emerald-500 animate-pulse', 'Langsung'];
   const onSegar = useCallback((t) => setSegar(t), []);
   const onGalat = useCallback((x) => setGalat(x), []);
 
@@ -263,25 +261,6 @@ export default function DashboardSensor({ nodesAwal, latestAwal, logsAwal, desaU
               {!desa ? 'Belum ada titik pantau' : desa.name === 'Lainnya' ? 'Titik tanpa desa' : `Desa ${desa.name}`}{' '}
               <span className="text-[13px] font-medium text-deep-500">Kec. Pacet, Kab. Mojokerto</span>
             </h1>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-            <span className="inline-flex items-center gap-2 font-semibold text-deep-700" aria-live="polite">
-              <span className={`w-2.5 h-2.5 rounded-full ${live[0]}`} aria-hidden="true" />{live[1]}
-              <span className="font-normal text-deep-400">· data {detikLalu <= 3 ? 'baru saja' : `${detikLalu} dtk lalu`}</span>
-            </span>
-            <button type="button" onClick={() => setJalan((x) => !x)} aria-pressed={!jalan}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-air-300 bg-white hover:bg-air-100 font-semibold text-deep-700">
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{jalan ? 'pause' : 'play_arrow'}</span>{jalan ? 'Jeda' : 'Lanjut'}
-            </button>
-            <span className="hidden sm:block w-px h-5 bg-air-300" aria-hidden="true" />
-            <a href="https://www.bmkg.go.id/cuaca/prakiraan-cuaca/35" target="_blank" rel="noopener"
-              className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline">
-              <img src="/images/logo bmkg.png" alt="" className="w-3.5 h-4 object-contain" />Cuaca BMKG
-              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
-            </a>
-            <Link href={urlPeta} className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline">
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>Peta warga
-            </Link>
           </div>
         </header>
 
