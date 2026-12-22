@@ -43,6 +43,9 @@ export const LARAS = {
     },
   ],
 
+  // Buku panduan (user manual) kader di Google Drive. Kosong = tombol tidak ditampilkan.
+  bukuPanduan: '',
+
   kontak: {
     darurat: { nomor: '117', tel: 'tel:117' },
     darurat_umum: { nomor: '112', tel: 'tel:112' },

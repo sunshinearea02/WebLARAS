@@ -1,5 +1,5 @@
 'use client';
-/** Halaman yang dibuka dengan #bagian (mis. /lanskap/panduan#soil_cracking, /check-in#catat): gulir ke bagian itu setelah isi tampil. */
+/** Halaman yang dibuka dengan #bagian (mis. /check-in#catat): gulir ke bagian itu setelah isi tampil. */
 import { useEffect } from 'react';
 
 export default function GulirKeHash() {

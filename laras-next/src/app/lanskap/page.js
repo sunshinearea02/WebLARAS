@@ -6,6 +6,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
+import { LARAS } from '@/lib/laras';
 import { sesiSaatIni } from '@/lib/sesi';
 import { KOLOM, daftarLanskap, semuaNode, labelNode, keBool } from '@/lib/lanskap';
 import { PilihNode, TombolHapus } from '@/components/lanskap/Kecil';
@@ -72,9 +73,12 @@ async function Isi({ searchParams }) {
           <p className="text-[13.5px] text-deep-600 mt-1 max-w-2xl">Kondisi lereng dalam radius 50 m dari tiap node, pelengkap data sensor.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/lanskap/panduan" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-air-200 border border-air-300 text-deep-800 text-[12.5px] font-semibold hover:bg-air-300 transition">
-            <span className="material-symbols-outlined text-[17px]" aria-hidden="true">menu_book</span>Panduan pengisian
-          </Link>
+          {LARAS.bukuPanduan && (
+          <a href={LARAS.bukuPanduan} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-air-200 border border-air-300 text-deep-800 text-[12.5px] font-semibold hover:bg-air-300 transition">
+            <span className="material-symbols-outlined text-[17px]" aria-hidden="true">menu_book</span>Buku panduan kader
+            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
+          </a>
+        )}
           {bisaKelola && (
             <Link href={urlIsi} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-[12.5px] font-semibold transition">
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Isi data lanskap

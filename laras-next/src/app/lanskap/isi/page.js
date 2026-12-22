@@ -6,6 +6,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { notFound, redirect } from 'next/navigation';
+import { LARAS } from '@/lib/laras';
 import { sesiSaatIni } from '@/lib/sesi';
 import { semuaNode, ambilLanskap, labelNode, keBool } from '@/lib/lanskap';
 import { OPSI } from '@/lib/lanskapPanduan';
@@ -45,9 +46,12 @@ async function Isi({ searchParams }) {
         </Link>
         <h1 className="mt-2 text-[1.5rem] sm:text-[1.7rem] font-bold text-deep-900">{edit ? 'Edit Data Lanskap' : 'Isi Data Lanskap'}</h1>
         <p className="text-[13.5px] text-deep-600 mt-1 max-w-2xl">Kondisi lereng dalam radius 50 m dari node, pelengkap data sensor.</p>
-        <Link href="/lanskap/panduan" target="_blank" className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-air-200 border border-air-300 text-deep-800 text-[12px] font-semibold hover:bg-air-300 transition">
-          <span className="material-symbols-outlined text-[17px]" aria-hidden="true">menu_book</span>Panduan pengisian untuk kader
-        </Link>
+        {LARAS.bukuPanduan && (
+          <a href={LARAS.bukuPanduan} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-air-200 border border-air-300 text-deep-800 text-[12px] font-semibold hover:bg-air-300 transition">
+            <span className="material-symbols-outlined text-[17px]" aria-hidden="true">menu_book</span>Buku panduan kader
+            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
+          </a>
+        )}
       </div>
       <FormLanskap key={edit?.id ?? 'baru'} nodes={nodes.map((n) => ({ id: n.id, label: labelNode(n) }))} opsi={OPSI} awal={awal}
         edit={edit ? { id: edit.id, node_id: edit.node_id, location_name: edit.location_name } : null} />

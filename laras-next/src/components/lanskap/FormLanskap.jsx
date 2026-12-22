@@ -17,10 +17,6 @@ const INPUT = 'w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-
 const LABEL = 'block text-xs font-bold uppercase text-slate-700';
 const JUDUL = 'text-xs font-bold uppercase tracking-widest text-slate-400 mb-4 font-mono';
 
-function CaraMenilai({ kolom }) {
-  return <Link href={`/lanskap/panduan#${kolom}`} target="_blank" className="text-[11px] font-semibold text-teal-600 hover:underline">Cara menilai?</Link>;
-}
-
 function Simpan({ edit }) {
   const { pending } = useFormStatus();
   return (
@@ -86,7 +82,7 @@ export default function FormLanskap({ nodes, opsi, awal, edit }) {
           {PILIH.map(([k, label]) => (
             <div key={k}>
               <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor={k} className={LABEL}>{label}</label><CaraMenilai kolom={k} />
+                <label htmlFor={k} className={LABEL}>{label}</label>
               </div>
               <select id={k} name={k} defaultValue={v(k)} className={INPUT}>
                 <option value="">— Pilih {label} —</option>
@@ -102,7 +98,7 @@ export default function FormLanskap({ nodes, opsi, awal, edit }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <fieldset>
             <div className="flex items-center justify-between mb-1.5">
-              <legend className={LABEL}>Pemotongan Lereng Buatan Manusia</legend><CaraMenilai kolom="artificial_slope_cutting" />
+              <legend className={LABEL}>Pemotongan Lereng Buatan Manusia</legend>
             </div>
             <div className="flex gap-3 mt-1.5">
               {[['ada', 'Ada'], ['tidak_ada', 'Tidak Ada']].map(([val, l]) => (
@@ -114,7 +110,7 @@ export default function FormLanskap({ nodes, opsi, awal, edit }) {
           </fieldset>
           <div className="md:col-span-2">
             <div className="flex items-center justify-between mb-1.5">
-              <label htmlFor="geosynthetic_reinforcement" className={LABEL}>Terdapat Perkuatan Geosintetik</label><CaraMenilai kolom="geosynthetic_reinforcement" />
+              <label htmlFor="geosynthetic_reinforcement" className={LABEL}>Terdapat Perkuatan Geosintetik</label>
             </div>
             <select id="geosynthetic_reinforcement" name="geosynthetic_reinforcement" defaultValue={v('geosynthetic_reinforcement')} className={INPUT}>
               <option value="">— Pilih Jenis Perkuatan —</option>
